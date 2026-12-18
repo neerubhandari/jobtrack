@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 
 import { login, signup, type AuthState } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,8 @@ const COPY = {
 
 export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
   const copy = COPY[mode];
+  // Ids must be unique: Next.js keeps the previous page in the DOM, hidden.
+  const prefix = useId();
   const [state, formAction, pending] = useActionState<AuthState, FormData>(
     copy.action,
     {},
@@ -54,9 +56,9 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor={`${prefix}email`}>Email</Label>
               <Input
-                id="email"
+                id={`${prefix}email`}
                 name="email"
                 type="email"
                 autoComplete="email"
@@ -65,9 +67,9 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor={`${prefix}password`}>Password</Label>
               <Input
-                id="password"
+                id={`${prefix}password`}
                 name="password"
                 type="password"
                 autoComplete={copy.autoComplete}

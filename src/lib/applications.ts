@@ -1,0 +1,50 @@
+import "server-only";
+
+import { requireUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import {
+  applicationIdSchema,
+  type ApplicationInput,
+} from "@/lib/validators/application";
+
+// Every query here is scoped to the signed-in user. Ids from the client only
+// ever narrow that scope.
+
+export async function listApplications() {
+  const { id: userId } = await requireUser();
+  return db.jobApplication.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function getApplication(id: string) {
+  const { id: userId } = await requireUser();
+  if (!applicationIdSchema.safeParse(id).success) return null;
+  return db.jobApplication.findFirst({ where: { id, userId } });
+}
+
+export async function createApplication(data: ApplicationInput) {
+  const { id: userId } = await requireUser();
+  await db.jobApplication.create({ data: { ...data, userId } });
+}
+
+/** Returns false when the user has no application with this id. */
+export async function updateApplication(id: string, data: ApplicationInput) {
+  const { id: userId } = await requireUser();
+  if (!applicationIdSchema.safeParse(id).success) return false;
+  const { count } = await db.jobApplication.updateMany({
+    where: { id, userId },
+    data,
+  });
+  return count > 0;
+}
+
+export async function deleteApplication(id: string) {
+  const { id: userId } = await requireUser();
+  if (!applicationIdSchema.safeParse(id).success) return false;
+  const { count } = await db.jobApplication.deleteMany({
+    where: { id, userId },
+  });
+  return count > 0;
+}

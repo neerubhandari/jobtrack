@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import { getSupabaseEnv } from "@/lib/supabase/env";
@@ -8,6 +9,9 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 export async function createClient() {
   const cookieStore = await cookies();
   const env = getSupabaseEnv();
+  // The client reads the clock as soon as it loads the session, which Next.js
+  // does not allow in a runtime prerender.
+  await io();
 
   return createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
