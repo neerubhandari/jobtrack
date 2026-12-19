@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { ApplicationForm } from "@/app/dashboard/applications/application-form";
 import { getApplication } from "@/lib/applications";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Edit application · JobTrack" };
 
@@ -24,15 +25,22 @@ async function EditForm({ params }: Pick<Props, "params">) {
   const { id } = await params;
   const application = await getApplication(id);
   if (!application) notFound();
+  const { isDemo } = await requireUser();
 
   return (
     <ApplicationForm
       // A fresh form for each record.
       key={application.id}
       id={application.id}
+      canUpload={!isDemo}
+      resumeName={application.resume?.fileName}
       initialValues={{
         company: application.company,
         role: application.role,
+        location: application.location ?? "",
+        jobType: application.jobType ?? "",
+        salary: application.salary ?? "",
+        contactPerson: application.contactPerson ?? "",
         status: application.status,
         notes: application.notes ?? "",
         jobUrl: application.jobUrl ?? "",

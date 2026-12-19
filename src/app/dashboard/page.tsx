@@ -11,7 +11,7 @@ import { StatCards } from "@/app/dashboard/stat-cards";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { listApplications } from "@/lib/applications";
 import { requireUser } from "@/lib/auth";
-import { formatDate } from "@/lib/dashboard";
+import { appliedAgo, formatDate } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard · JobTrack" };
@@ -97,6 +97,7 @@ async function DemoBanner() {
 
 async function Overview() {
   const applications = await listApplications();
+  const now = new Date();
 
   return (
     <>
@@ -107,7 +108,9 @@ async function Overview() {
           company: a.company,
           role: a.role,
           status: a.status,
-          applied: formatDate(a.appliedAt),
+          location: a.location,
+          salary: a.salary,
+          applied: appliedAgo(a.appliedAt, now),
         }))}
       />
       <ApplicationTable
@@ -117,6 +120,9 @@ async function Overview() {
           company: a.company,
           role: a.role,
           status: a.status,
+          location: a.location,
+          salary: a.salary,
+          resume: a.resume?.fileName ?? null,
           jobUrl: a.jobUrl,
           applied: formatDate(a.appliedAt),
           updated: formatDate(a.updatedAt),

@@ -16,13 +16,13 @@ import {
   type DragEndEvent,
   type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
+import { ArrowLeft, ArrowRight, Building2 } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useId, useOptimistic, useState, useTransition } from "react";
 
 import { moveCard } from "@/app/dashboard/applications/actions";
-import { Badge } from "@/components/ui/badge";
-import { STATUS_STYLES } from "@/lib/dashboard";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   APPLICATION_STATUSES,
@@ -35,7 +35,17 @@ type Item = {
   company: string;
   role: string;
   status: ApplicationStatusValue;
+  location: string | null;
+  salary: string | null;
   applied: string;
+};
+
+const COLUMN_STYLES: Record<ApplicationStatusValue, string> = {
+  SAVED: "bg-slate-100 border-slate-300",
+  APPLIED: "bg-violet-100 border-violet-300",
+  INTERVIEWING: "bg-blue-100 border-blue-300",
+  OFFER: "bg-emerald-100 border-emerald-300",
+  REJECTED: "bg-rose-100 border-rose-300",
 };
 
 // The column under the pointer. Keyboard drags have no pointer, so they use
@@ -101,12 +111,7 @@ export function Pipeline({ applications }: { applications: Item[] }) {
     allowClicks();
   }
 
-  function handleDragEnd({ active, over }: DragEndEvent) {
-    finishDrag();
-    const id = String(active.id);
-    const status = over?.id as ApplicationStatusValue | undefined;
-    if (!status || status === active.data.current?.status) return;
-
+  function move(id: string, status: ApplicationStatusValue) {
     setError(undefined);
     startTransition(async () => {
       setStatus({ id, status });
@@ -119,13 +124,18 @@ export function Pipeline({ applications }: { applications: Item[] }) {
     });
   }
 
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    finishDrag();
+    const status = over?.id as ApplicationStatusValue | undefined;
+    if (status && status !== active.data.current?.status) {
+      move(String(active.id), status);
+    }
+  }
+
   return (
     <section aria-labelledby="pipeline-heading" className="flex flex-col gap-3">
-      <h2
-        id="pipeline-heading"
-        className="text-sm font-semibold tracking-wide text-muted-foreground uppercase"
-      >
-        Pipeline view
+      <h2 id="pipeline-heading" className="text-xl font-bold">
+        Kanban Board
       </h2>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -150,13 +160,19 @@ export function Pipeline({ applications }: { applications: Item[] }) {
               key={status}
               status={status}
               items={items.filter((item) => item.status === status)}
+              onMove={move}
             />
           ))}
         </div>
         {/* The copy that follows the pointer, outside the scrolling columns. */}
         <DragOverlay>
           {active && (
-            <div className={cn(cardStyle, "cursor-grabbing shadow-lg")}>
+            <div
+              className={cn(
+                cardStyle,
+                "flex cursor-grabbing flex-col p-3 shadow-lg",
+              )}
+            >
               <CardText item={active} />
             </div>
           )}
@@ -166,12 +182,16 @@ export function Pipeline({ applications }: { applications: Item[] }) {
   );
 }
 
+type Move = (id: string, status: ApplicationStatusValue) => void;
+
 function Column({
   status,
   items,
+  onMove,
 }: {
   status: ApplicationStatusValue;
   items: Item[];
+  onMove: Move;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
@@ -180,27 +200,26 @@ function Column({
       ref={setNodeRef}
       aria-label={`${STATUS_LABELS[status]} column`}
       className={cn(
-        "flex min-h-64 min-w-52 flex-1 basis-0 flex-col gap-2 rounded-xl bg-muted/50 p-3 ring-1 ring-foreground/10",
-        isOver && "bg-indigo-50 ring-2 ring-indigo-400",
+        "flex min-h-96 min-w-56 flex-1 basis-0 flex-col gap-3 rounded-xl border p-3",
+        COLUMN_STYLES[status],
+        isOver && "ring-2 ring-indigo-500",
       )}
     >
-      <div className="flex items-center justify-between">
-        <h3
-          className={`text-xs font-semibold tracking-wide uppercase ${STATUS_STYLES[status].text}`}
-        >
-          {STATUS_LABELS[status]}
-        </h3>
-        <Badge variant="secondary">{items.length}</Badge>
-      </div>
+      <h3 className="flex items-baseline gap-2 px-1 pt-1 font-semibold">
+        {STATUS_LABELS[status]}
+        <span className="text-sm font-normal text-muted-foreground">
+          {items.length}
+        </span>
+      </h3>
       {items.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground italic">
           Empty
         </p>
       ) : (
-        <ul className="flex max-h-112 flex-col gap-2 overflow-y-auto">
+        <ul className="flex max-h-[40rem] flex-col gap-3 overflow-y-auto">
           {items.map((item) => (
             <li key={item.id}>
-              <DraggableCard item={item} />
+              <DraggableCard item={item} onMove={onMove} />
             </li>
           ))}
         </ul>
@@ -209,42 +228,72 @@ function Column({
   );
 }
 
-const cardStyle =
-  "flex flex-col gap-0.5 rounded-lg border bg-card p-3 select-none";
+const cardStyle = "rounded-lg border bg-card shadow-xs select-none";
 
-function DraggableCard({ item }: { item: Item }) {
+function DraggableCard({ item, onMove }: { item: Item; onMove: Move }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: item.id,
     data: { status: item.status },
     attributes: { role: "link", roleDescription: "draggable application" },
   });
+  const index = APPLICATION_STATUSES.indexOf(item.status);
+
+  const arrow = (step: -1 | 1) => {
+    const target = APPLICATION_STATUSES[index + step];
+    const Icon = step === -1 ? ArrowLeft : ArrowRight;
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        disabled={!target}
+        aria-label={
+          target
+            ? `Move ${item.company} to ${STATUS_LABELS[target]}`
+            : `${item.company} cannot move further`
+        }
+        onClick={() => target && onMove(item.id, target)}
+      >
+        <Icon aria-hidden="true" />
+      </Button>
+    );
+  };
 
   return (
-    <Link
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      href={`/dashboard/applications/${item.id}/edit`}
-      // Turns off the browser's own link dragging.
-      draggable={false}
-      className={cn(
-        cardStyle,
-        "cursor-grab hover:border-primary focus-visible:border-primary",
-        isDragging && "opacity-40",
-      )}
-    >
-      <CardText item={item} />
-    </Link>
+    <div className={cn(cardStyle, isDragging && "opacity-40")}>
+      <Link
+        ref={setNodeRef}
+        {...attributes}
+        {...listeners}
+        href={`/dashboard/applications/${item.id}/edit`}
+        // Turns off the browser's own link dragging.
+        draggable={false}
+        className="flex cursor-grab flex-col rounded-t-lg px-3 pt-3 pb-1 hover:bg-muted/50"
+      >
+        <CardText item={item} />
+      </Link>
+      <div className="flex items-center justify-between gap-1 px-2 pb-2">
+        {arrow(-1)}
+        <span className="truncate text-xs">{item.salary ?? "—"}</span>
+        {arrow(1)}
+      </div>
+    </div>
   );
 }
 
 function CardText({ item }: { item: Item }) {
   return (
     <>
-      <span className="truncate text-sm font-semibold">{item.company}</span>
-      <span className="truncate text-xs text-muted-foreground">
-        {item.role}
+      <span className="flex items-center gap-1 text-sm text-muted-foreground">
+        <Building2 aria-hidden="true" className="size-3.5 shrink-0" />
+        <span className="truncate">{item.company}</span>
       </span>
+      <span className="truncate font-medium">{item.role}</span>
+      {item.location && (
+        <span className="truncate text-sm text-muted-foreground">
+          {item.location}
+        </span>
+      )}
       <span className="mt-2 text-xs text-muted-foreground">{item.applied}</span>
     </>
   );

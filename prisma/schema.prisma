@@ -15,6 +15,14 @@ enum ApplicationStatus {
   REJECTED
 }
 
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  TEMPORARY
+}
+
 model User {
   // Same value as the Supabase auth.users id, so there is no default.
   id           String           @id @db.Uuid
@@ -30,6 +38,11 @@ model JobApplication {
   user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   company   String
   role      String
+  location      String?
+  jobType       JobType?
+  salary        String?
+  contactPerson String?
+  resume        Resume?
   status    ApplicationStatus @default(SAVED)
   notes     String?
   jobUrl    String?
@@ -38,4 +51,13 @@ model JobApplication {
   updatedAt DateTime          @updatedAt @db.Timestamptz(3)
 
   @@index([userId])
+}
+
+// Kept in its own table so that lists never load file contents.
+model Resume {
+  applicationId String         @id @db.Uuid
+  application   JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  fileName      String
+  data          Bytes
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
 }

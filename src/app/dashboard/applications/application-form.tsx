@@ -21,15 +21,22 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import {
   APPLICATION_STATUSES,
+  JOB_TYPE_LABELS,
+  JOB_TYPES,
   STATUS_LABELS,
 } from "@/lib/validators/application";
+import { MAX_RESUME_BYTES } from "@/lib/validators/resume";
 
 export function ApplicationForm({
   id,
   initialValues = {},
+  resumeName,
+  canUpload,
 }: {
   id: string | null;
   initialValues?: FormValues;
+  resumeName?: string;
+  canUpload: boolean;
 }) {
   const [state, formAction, pending] = useActionState<
     ApplicationFormState,
@@ -37,6 +44,8 @@ export function ApplicationForm({
   >(saveApplication.bind(null, id), {});
   const [status, setStatus] = useState(initialValues.status ?? "SAVED");
   const values = state.values ?? initialValues;
+  const [jobType, setJobType] = useState(initialValues.jobType ?? "");
+  const [fileError, setFileError] = useState<string>();
   // Ids must be unique: Next.js keeps the previous page in the DOM, hidden.
   const prefix = useId();
 
@@ -58,13 +67,53 @@ export function ApplicationForm({
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${prefix}role`}>Role</Label>
+        <Label htmlFor={`${prefix}role`}>Job title</Label>
         <Input
           id={`${prefix}role`}
           name="role"
           defaultValue={values.role}
           maxLength={200}
           required
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${prefix}location`}>Location</Label>
+        <Input
+          id={`${prefix}location`}
+          name="location"
+          defaultValue={values.location}
+          maxLength={200}
+          placeholder="Dallas, TX"
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${prefix}jobType`}>Job type</Label>
+        <Select
+          name="jobType"
+          items={JOB_TYPE_LABELS}
+          value={jobType || null}
+          onValueChange={(value) => setJobType(value ?? "")}
+        >
+          <SelectTrigger id={`${prefix}jobType`} className="w-full">
+            <SelectValue placeholder="Not set" />
+          </SelectTrigger>
+          <SelectContent>
+            {JOB_TYPES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {JOB_TYPE_LABELS[value]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${prefix}salary`}>Salary</Label>
+        <Input
+          id={`${prefix}salary`}
+          name="salary"
+          defaultValue={values.salary}
+          maxLength={100}
+          placeholder="$90k–$110k"
         />
       </div>
       <div className="flex flex-col gap-2">
@@ -105,6 +154,59 @@ export function ApplicationForm({
           defaultValue={values.jobUrl}
           placeholder="https://"
         />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${prefix}contactPerson`}>Contact person</Label>
+        <Input
+          id={`${prefix}contactPerson`}
+          name="contactPerson"
+          defaultValue={values.contactPerson}
+          maxLength={200}
+          placeholder="Recruiter name"
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${prefix}resume`}>Resume</Label>
+        {resumeName && (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <a href={`/api/resume/${id}`} className="underline">
+              {resumeName}
+            </a>
+            <label className="flex items-center gap-1">
+              <input type="checkbox" name="removeResume" /> Remove
+            </label>
+          </div>
+        )}
+        {canUpload ? (
+          <>
+            <Input
+              id={`${prefix}resume`}
+              name="resume"
+              type="file"
+              accept=".pdf,.doc,.docx"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                const tooBig = !!file && file.size > MAX_RESUME_BYTES;
+                if (tooBig) event.target.value = "";
+                setFileError(
+                  tooBig ? "Resume must be 2 MB or less" : undefined,
+                );
+              }}
+            />
+            <p className="text-xs text-muted-foreground">
+              PDF or Word, up to 2 MB.
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Sign up to upload a resume.
+          </p>
+        )}
+        {fileError && (
+          <p role="alert" className="text-sm text-destructive">
+            {fileError}
+          </p>
+        )}
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${prefix}notes`}>Notes</Label>

@@ -44,7 +44,7 @@ export async function addApplication(
 ) {
   await page.getByRole("link", { name: "Add application" }).click();
   await field(page, "Company").fill(company);
-  await field(page, "Role").fill(role);
-  await page.getByRole("button", { name: "Save" }).click();
+  await field(page, "Job title").fill(role);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("row", { name: company })).toBeVisible();
 }

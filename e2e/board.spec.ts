@@ -23,14 +23,14 @@ test("dragging a card saves its new status", async ({ page }) => {
   await signUp(page);
   await addApplication(page, "Acme", "Engineer");
 
-  await drag(page, "Acme", "Interviewing");
+  await drag(page, "Acme", "Interview");
 
-  const moved = column(page, "Interviewing").getByRole("link");
+  const moved = column(page, "Interview").getByRole("link");
   await expect(moved).toContainText("Acme");
   // Dated because it left Saved.
   await expect(moved).not.toContainText("—");
   await expect(page.getByRole("row", { name: "Acme" })).toContainText(
-    "Interviewing",
+    "Interview",
   );
   await expect(page).toHaveURL(/\/dashboard$/);
 
@@ -56,10 +56,13 @@ test("a card can be moved with the keyboard", async ({ page }) => {
 
   await card(page, "Acme").focus();
   await page.keyboard.press("Space");
-  // The arrow keys are listened for just after the card is picked up.
-  await page.waitForTimeout(100);
+  // Each step is announced to screen readers once it has taken effect, so
+  // waiting for that is reliable where a fixed delay is not.
+  await expect(page.getByText(/over droppable area SAVED/)).toBeAttached();
+  // The arrow keys are listened for slightly after that first announcement.
+  await page.waitForTimeout(250);
   await page.keyboard.press("ArrowRight");
-  await page.waitForTimeout(300);
+  await expect(page.getByText(/over droppable area APPLIED/)).toBeAttached();
   await page.keyboard.press("Space");
 
   await expect(column(page, "Applied").getByRole("link")).toContainText("Acme");
