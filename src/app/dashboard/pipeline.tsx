@@ -153,8 +153,14 @@ export function Pipeline({ applications }: { applications: Item[] }) {
         onDragEnd={handleDragEnd}
         onDragCancel={finishDrag}
       >
-        {/* Scrolls sideways on narrow screens. */}
-        <div className="flex gap-3 overflow-x-auto pb-1">
+        {/* Phones show one column at a time and swipe between them. */}
+        <div
+          className={cn(
+            "flex gap-3 overflow-x-auto pb-1",
+            // Snapping would fight the scrolling that happens during a drag.
+            !activeId && "max-md:snap-x max-md:snap-mandatory",
+          )}
+        >
           {APPLICATION_STATUSES.map((status) => (
             <Column
               key={status}
@@ -200,7 +206,9 @@ function Column({
       ref={setNodeRef}
       aria-label={`${STATUS_LABELS[status]} column`}
       className={cn(
-        "flex min-h-96 min-w-56 flex-1 basis-0 flex-col gap-3 rounded-xl border p-3",
+        "flex min-h-96 flex-col gap-3 rounded-xl border p-3",
+        "max-md:w-[85%] max-md:shrink-0 max-md:snap-start",
+        "md:min-w-56 md:flex-1 md:basis-0",
         COLUMN_STYLES[status],
         isOver && "ring-2 ring-indigo-500",
       )}
