@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { logout } from "@/app/(auth)/actions";
+import { leaveDemo } from "@/app/(marketing)/actions";
 import { ApplicationTable } from "@/app/dashboard/applications/application-table";
 import { Pipeline } from "@/app/dashboard/pipeline";
 import { StatCards } from "@/app/dashboard/stat-cards";
@@ -46,6 +47,9 @@ export default function DashboardPage() {
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
+        <Suspense fallback={null}>
+          <DemoBanner />
+        </Suspense>
         <Suspense fallback={<p className="text-sm">Loading…</p>}>
           <Overview />
         </Suspense>
@@ -59,13 +63,32 @@ async function Account() {
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">Signed in as {user.email}</p>
+      <p className="text-sm text-muted-foreground">
+        {user.isDemo ? "Demo account" : `Signed in as ${user.email}`}
+      </p>
       <form action={logout}>
         <Button type="submit" variant="outline" size="lg">
           Log out
         </Button>
       </form>
     </>
+  );
+}
+
+async function DemoBanner() {
+  const { isDemo } = await requireUser();
+  if (!isDemo) return null;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+      <p className="text-sm">
+        You are trying the demo with sample data. It is deleted after about a
+        day.
+      </p>
+      <form action={leaveDemo}>
+        <Button type="submit">Sign up</Button>
+      </form>
+    </div>
   );
 }
 

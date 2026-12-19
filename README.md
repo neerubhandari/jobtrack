@@ -33,6 +33,13 @@ npm run test:e2e
 
 Keep the `DIRECT_URL=` prefix, or Prisma migrates the database named in `.env.local`.
 
+## Demo mode
+
+"View Demo" gives each visitor a temporary anonymous account with sample data.
+
+- Turn on anonymous sign-ins in Supabase (Authentication settings).
+- Set `SUPABASE_SECRET_KEY` and `CRON_SECRET` on Vercel. `vercel.json` runs the cleanup daily, removing demo accounts older than a day.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
