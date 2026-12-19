@@ -60,10 +60,13 @@ export const STATUS_STYLES: Record<
   { badge: string; text: string }
 > = {
   SAVED: { badge: "bg-zinc-100 text-zinc-700", text: "text-zinc-600" },
-  APPLIED: { badge: "bg-sky-100 text-sky-800", text: "text-sky-700" },
+  APPLIED: {
+    badge: "bg-violet-100 text-violet-800",
+    text: "text-violet-700",
+  },
   INTERVIEWING: {
-    badge: "bg-amber-100 text-amber-800",
-    text: "text-amber-700",
+    badge: "bg-blue-100 text-blue-800",
+    text: "text-blue-700",
   },
   OFFER: {
     badge: "bg-emerald-100 text-emerald-800",
@@ -79,4 +82,21 @@ export function formatDate(date: Date | null) {
       timeZone: "UTC",
     }) ?? "—"
   );
+}
+
+/** "Applied 3 days ago", counted in whole UTC days. */
+export function appliedAgo(appliedAt: Date | null, now: Date) {
+  if (!appliedAt) return "No applied date";
+  const days =
+    Math.floor(now.getTime() / DAY_MS) -
+    Math.floor(appliedAt.getTime() / DAY_MS);
+  if (days < 0) return `Applying ${formatDate(appliedAt)}`;
+  if (days === 0) return "Applied today";
+  if (days === 1) return "Applied yesterday";
+  if (days < 30) return `Applied ${days} days ago`;
+  const [count, unit] =
+    days < 365
+      ? [Math.floor(days / 30), "month"]
+      : [Math.floor(days / 365), "year"];
+  return `Applied ${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }

@@ -18,6 +18,6 @@ export default function NewApplicationPage() {
 }
 
 async function NewForm() {
-  await requireUser();
-  return <ApplicationForm id={null} />;
+  const { isDemo } = await requireUser();
+  return <ApplicationForm id={null} canUpload={!isDemo} />;
 }

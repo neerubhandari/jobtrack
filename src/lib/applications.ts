@@ -7,6 +7,10 @@ import {
   type ApplicationInput,
   type ApplicationStatusValue,
 } from "@/lib/validators/application";
+import type { ResumeInput } from "@/lib/validators/resume";
+
+// The file name only. Contents are read by getResume when downloading.
+const withResumeName = { resume: { select: { fileName: true } } } as const;
 
 // Every query here is scoped to the signed-in user. Ids from the client only
 // ever narrow that scope.
@@ -15,6 +19,7 @@ export async function listApplications() {
   const { id: userId } = await requireUser();
   return db.jobApplication.findMany({
     where: { userId },
+    include: withResumeName,
     orderBy: { createdAt: "desc" },
   });
 }
@@ -22,23 +27,69 @@ export async function listApplications() {
 export async function getApplication(id: string) {
   const { id: userId } = await requireUser();
   if (!applicationIdSchema.safeParse(id).success) return null;
-  return db.jobApplication.findFirst({ where: { id, userId } });
+  return db.jobApplication.findFirst({
+    where: { id, userId },
+    include: withResumeName,
+  });
 }
 
-export async function createApplication(data: ApplicationInput) {
+// Prisma wants bytes backed by a plain ArrayBuffer.
+const toRow = ({ fileName, data }: ResumeInput) => ({
+  fileName,
+  data: new Uint8Array(data),
+});
+
+export async function createApplication(
+  data: ApplicationInput,
+  resume?: ResumeInput,
+) {
   const { id: userId } = await requireUser();
-  await db.jobApplication.create({ data: { ...data, userId } });
+  await db.jobApplication.create({
+    data: {
+      ...data,
+      userId,
+      ...(resume && { resume: { create: toRow(resume) } }),
+    },
+  });
 }
 
-/** Returns false when the user has no application with this id. */
-export async function updateApplication(id: string, data: ApplicationInput) {
+/**
+ * Returns false when the user has no application with this id. A resume of
+ * null removes the stored file, and undefined keeps it.
+ */
+export async function updateApplication(
+  id: string,
+  data: ApplicationInput,
+  resume?: ResumeInput | null,
+) {
   const { id: userId } = await requireUser();
   if (!applicationIdSchema.safeParse(id).success) return false;
   const { count } = await db.jobApplication.updateMany({
     where: { id, userId },
     data,
   });
-  return count > 0;
+  if (count === 0) return false;
+
+  // Ownership was confirmed by the update above.
+  if (resume === null) {
+    await db.resume.deleteMany({ where: { applicationId: id } });
+  } else if (resume) {
+    await db.resume.upsert({
+      where: { applicationId: id },
+      create: { applicationId: id, ...toRow(resume) },
+      update: toRow(resume),
+    });
+  }
+  return true;
+}
+
+/** The stored resume, only if its application belongs to the user. */
+export async function getResume(applicationId: string) {
+  const { id: userId } = await requireUser();
+  if (!applicationIdSchema.safeParse(applicationId).success) return null;
+  return db.resume.findFirst({
+    where: { applicationId, application: { userId } },
+  });
 }
 
 /**

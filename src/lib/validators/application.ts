@@ -14,9 +14,28 @@ export type ApplicationStatusValue = (typeof APPLICATION_STATUSES)[number];
 export const STATUS_LABELS: Record<ApplicationStatusValue, string> = {
   SAVED: "Saved",
   APPLIED: "Applied",
-  INTERVIEWING: "Interviewing",
+  INTERVIEWING: "Interview",
   OFFER: "Offer",
   REJECTED: "Rejected",
+};
+
+// Must match the JobType enum in prisma/schema.prisma.
+export const JOB_TYPES = [
+  "FULL_TIME",
+  "PART_TIME",
+  "CONTRACT",
+  "INTERNSHIP",
+  "TEMPORARY",
+] as const;
+
+export type JobTypeValue = (typeof JOB_TYPES)[number];
+
+export const JOB_TYPE_LABELS: Record<JobTypeValue, string> = {
+  FULL_TIME: "Full-time",
+  PART_TIME: "Part-time",
+  CONTRACT: "Contract",
+  INTERNSHIP: "Internship",
+  TEMPORARY: "Temporary",
 };
 
 const requiredText = (label: string) =>
@@ -36,9 +55,21 @@ const blankToNull = <T extends z.ZodType>(schema: T) =>
     schema.nullable(),
   );
 
+const optionalText = (label: string, max: number) =>
+  blankToNull(
+    z
+      .string()
+      .trim()
+      .max(max, `${label} must be ${max} characters or fewer`),
+  );
+
 export const applicationSchema = z.object({
   company: requiredText("Company"),
-  role: requiredText("Role"),
+  role: requiredText("Job title"),
+  location: optionalText("Location", 200),
+  jobType: blankToNull(z.enum(JOB_TYPES)),
+  salary: optionalText("Salary", 100),
+  contactPerson: optionalText("Contact person", 200),
   status: z.enum(APPLICATION_STATUSES).default("SAVED"),
   notes: blankToNull(
     z.string().trim().max(5000, "Notes must be 5,000 characters or fewer"),

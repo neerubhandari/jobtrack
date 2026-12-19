@@ -8,14 +8,14 @@ test("a user can create, edit and delete an application", async ({ page }) => {
 
   const row = page.getByRole("row", { name: "Acme" });
   await row.getByRole("link", { name: "Edit" }).click();
-  await field(page, "Role").fill("Staff Engineer");
+  await field(page, "Job title").fill("Staff Engineer");
   await page.getByRole("combobox", { name: "Status" }).click();
-  await page.getByRole("option", { name: "Interviewing" }).click();
+  await page.getByRole("option", { name: "Interview" }).click();
   await field(page, "Applied date").fill("2026-03-05");
   await page.getByRole("button", { name: "Save" }).click();
 
   await expect(row).toContainText("Staff Engineer");
-  await expect(row).toContainText("Interviewing");
+  await expect(row).toContainText("Interview");
   await expect(row).toContainText("Mar 5, 2026");
 
   await row.getByRole("button", { name: /^Delete/ }).click();

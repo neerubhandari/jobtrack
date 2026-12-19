@@ -29,6 +29,9 @@ type Row = {
   company: string;
   role: string;
   status: ApplicationStatusValue;
+  location: string | null;
+  salary: string | null;
+  resume: string | null;
   jobUrl: string | null;
   applied: string;
   updated: string;
@@ -87,7 +90,9 @@ export function ApplicationTable({ rows }: { rows: Row[] }) {
             <TableHeader>
               <TableRow>
                 <TableHead>Company</TableHead>
-                <TableHead>Role</TableHead>
+                <TableHead>Job title</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Salary</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Applied</TableHead>
                 <TableHead>Last update</TableHead>
@@ -99,6 +104,8 @@ export function ApplicationTable({ rows }: { rows: Row[] }) {
                 <TableRow key={row.id}>
                   <TableCell className="font-semibold">{row.company}</TableCell>
                   <TableCell>{row.role}</TableCell>
+                  <TableCell>{row.location ?? "—"}</TableCell>
+                  <TableCell>{row.salary ?? "—"}</TableCell>
                   <TableCell>
                     <Badge className={STATUS_STYLES[row.status].badge}>
                       {STATUS_LABELS[row.status]}
@@ -108,6 +115,11 @@ export function ApplicationTable({ rows }: { rows: Row[] }) {
                   <TableCell>{row.updated}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
+                      {row.resume && (
+                        <a href={`/api/resume/${row.id}`} className={linkButton}>
+                          Resume
+                        </a>
+                      )}
                       {row.jobUrl && (
                         <a
                           href={row.jobUrl}
