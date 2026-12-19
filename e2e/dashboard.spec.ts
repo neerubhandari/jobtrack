@@ -23,3 +23,13 @@ test("the dashboard shows a pipeline and filters the table", async ({
   await page.getByRole("button", { name: "Offer", exact: true }).click();
   await expect(page.getByText("No applications match")).toBeVisible();
 });
+
+test("the JobTrack logo leads to the homepage", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("link", { name: /JobTrack/ }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("heading", { name: "Your next opportunity starts here." }),
+  ).toBeVisible();
+});

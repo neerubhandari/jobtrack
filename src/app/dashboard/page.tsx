@@ -20,7 +20,7 @@ export default function DashboardPage() {
     <>
       <header className="border-b">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
-          <div className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3 rounded-lg">
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <BriefcaseBusiness aria-hidden="true" className="size-5" />
             </span>
@@ -30,7 +30,7 @@ export default function DashboardPage() {
                 Your job search at a glance
               </p>
             </div>
-          </div>
+          </Link>
           <div className="flex flex-wrap items-center gap-3">
             <Suspense fallback={null}>
               <Account />

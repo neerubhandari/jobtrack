@@ -43,7 +43,9 @@ export default function HomePage() {
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-160 bg-[radial-gradient(60%_60%_at_50%_0%,var(--color-indigo-100),transparent)]"
       />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
-        <p className="text-lg font-semibold tracking-tight">JobTrack</p>
+        <Link href="/" className="text-lg font-semibold tracking-tight">
+          JobTrack
+        </Link>
         <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
           Log in
         </Link>
