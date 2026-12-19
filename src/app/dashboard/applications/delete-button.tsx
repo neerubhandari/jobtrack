@@ -12,6 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DASHBOARD_THEME } from "@/lib/theme";
 
 export function DeleteButton({ id, label }: { id: string; label: string }) {
   return (
@@ -22,7 +23,7 @@ export function DeleteButton({ id, label }: { id: string; label: string }) {
       >
         Delete
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className={DASHBOARD_THEME}>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this application?</AlertDialogTitle>
           <AlertDialogDescription>

@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { DASHBOARD_THEME } from "@/lib/theme";
 import {
   APPLICATION_STATUSES,
   STATUS_LABELS,
@@ -78,7 +79,7 @@ export function ApplicationForm({
           <SelectTrigger id={`${prefix}status`} className="w-full">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={DASHBOARD_THEME}>
             {APPLICATION_STATUSES.map((value) => (
               <SelectItem key={value} value={value}>
                 {STATUS_LABELS[value]}

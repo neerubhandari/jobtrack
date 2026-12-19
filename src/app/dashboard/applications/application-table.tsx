@@ -1,8 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 import { DeleteButton } from "@/app/dashboard/applications/delete-button";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -11,79 +16,126 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { listApplications } from "@/lib/applications";
-import { STATUS_LABELS } from "@/lib/validators/application";
+import { filterApplications, STATUS_STYLES } from "@/lib/dashboard";
+import {
+  APPLICATION_STATUSES,
+  STATUS_LABELS,
+  type ApplicationStatusValue,
+} from "@/lib/validators/application";
+import { cn } from "@/lib/utils";
 
-export async function ApplicationTable() {
-  const applications = await listApplications();
+type Row = {
+  id: string;
+  company: string;
+  role: string;
+  status: ApplicationStatusValue;
+  jobUrl: string | null;
+  applied: string;
+  updated: string;
+};
 
-  if (applications.length === 0) {
-    return (
-      <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-        No applications yet. Add the first one to start tracking.
-      </p>
-    );
-  }
+const linkButton = cn(buttonVariants({ variant: "outline", size: "sm" }));
+
+export function ApplicationTable({ rows }: { rows: Row[] }) {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<ApplicationStatusValue | "ALL">("ALL");
+  const visible = filterApplications(rows, query, status);
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Company</TableHead>
-          <TableHead>Role</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Applied</TableHead>
-          <TableHead>Job</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {applications.map((application) => (
-          <TableRow key={application.id}>
-            <TableCell className="font-medium">{application.company}</TableCell>
-            <TableCell>{application.role}</TableCell>
-            <TableCell>
-              <Badge variant="secondary">
-                {STATUS_LABELS[application.status]}
-              </Badge>
-            </TableCell>
-            <TableCell>
-              {application.appliedAt?.toLocaleDateString("en-US", {
-                dateStyle: "medium",
-                timeZone: "UTC",
-              }) ?? "—"}
-            </TableCell>
-            <TableCell>
-              {application.jobUrl ? (
-                <a
-                  href={application.jobUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline"
+    <Card>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold">All applications</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              aria-label="Search company or role"
+              placeholder="Search company or role…"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="w-60"
+            />
+            <div
+              role="group"
+              aria-label="Filter by status"
+              className="flex flex-wrap gap-1"
+            >
+              {(["ALL", ...APPLICATION_STATUSES] as const).map((value) => (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant={status === value ? "default" : "outline"}
+                  aria-pressed={status === value}
+                  onClick={() => setStatus(value)}
                 >
-                  View
-                </a>
-              ) : (
-                "—"
-              )}
-            </TableCell>
-            <TableCell>
-              <div className="flex justify-end gap-2">
-                <Link
-                  href={`/dashboard/applications/${application.id}/edit`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Edit
-                </Link>
-                <DeleteButton
-                  id={application.id}
-                  label={`${application.role} at ${application.company}`}
-                />
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+                  {value === "ALL" ? "All" : STATUS_LABELS[value]}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {visible.length === 0 ? (
+          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+            {rows.length === 0
+              ? "No applications yet. Add the first one to start tracking."
+              : "No applications match your search."}
+          </p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Company</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Applied</TableHead>
+                <TableHead>Last update</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visible.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="font-semibold">{row.company}</TableCell>
+                  <TableCell>{row.role}</TableCell>
+                  <TableCell>
+                    <Badge className={STATUS_STYLES[row.status].badge}>
+                      {STATUS_LABELS[row.status]}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{row.applied}</TableCell>
+                  <TableCell>{row.updated}</TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-2">
+                      {row.jobUrl && (
+                        <a
+                          href={row.jobUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={linkButton}
+                        >
+                          View
+                        </a>
+                      )}
+                      <Link
+                        href={`/dashboard/applications/${row.id}/edit`}
+                        className={linkButton}
+                      >
+                        Edit
+                      </Link>
+                      <DeleteButton
+                        id={row.id}
+                        label={`${row.role} at ${row.company}`}
+                      />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
   );
 }
