@@ -28,6 +28,7 @@ test("each demo visitor gets their own sample data", async ({ browser }) => {
 
 test("a demo visitor can leave to sign up", async ({ page }) => {
   await openDemo(page);
+  await expect(page.getByRole("button", { name: "Log out" })).toHaveCount(0);
   await page.getByRole("button", { name: "Sign up" }).click();
   await expect(page).toHaveURL(/\/signup$/);
 });

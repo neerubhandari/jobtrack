@@ -66,11 +66,14 @@ async function Account() {
       <p className="text-sm text-muted-foreground">
         {user.isDemo ? "Demo account" : `Signed in as ${user.email}`}
       </p>
-      <form action={logout}>
-        <Button type="submit" variant="outline" size="lg">
-          Log out
-        </Button>
-      </form>
+      {/* Demo visitors leave with "Sign up" in the banner instead. */}
+      {!user.isDemo && (
+        <form action={logout}>
+          <Button type="submit" variant="outline" size="lg">
+            Log out
+          </Button>
+        </form>
+      )}
     </>
   );
 }
