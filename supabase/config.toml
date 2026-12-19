@@ -13,6 +13,8 @@ major_version = 17
 [auth]
 site_url = "http://localhost:3000"
 additional_redirect_urls = ["http://localhost:3000/auth/confirm"]
+# Used by "View Demo".
+enable_anonymous_sign_ins = true
 
 [auth.email]
 # New users are signed in straight away, so tests need no inbox.
@@ -21,3 +23,4 @@ enable_confirmations = false
 [auth.rate_limit]
 # Every e2e test signs up new users, so the default of 30 is too low.
 sign_in_sign_ups = 1000
+anonymous_users = 1000

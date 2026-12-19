@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DashboardPreview } from "@/app/(marketing)/dashboard-preview";
+import { DemoButton } from "@/app/(marketing)/demo-button";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -66,15 +67,7 @@ export default function HomePage() {
             >
               Get Started
             </Link>
-            <a
-              href="#demo"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-11 border-foreground/20 px-6 text-base",
-              )}
-            >
-              View Demo
-            </a>
+            <DemoButton className="h-11 border-foreground/20 px-6 text-base" />
           </div>
           <div className="mt-8 flex w-full justify-center">
             <DashboardPreview />
