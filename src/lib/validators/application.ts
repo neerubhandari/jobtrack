@@ -66,3 +66,8 @@ export const applicationSchema = z.object({
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
 export const applicationIdSchema = z.uuid();
+
+export const moveApplicationSchema = z.object({
+  id: applicationIdSchema,
+  status: z.enum(APPLICATION_STATUSES),
+});

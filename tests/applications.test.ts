@@ -5,9 +5,13 @@ import {
   deleteApplication,
   getApplication,
   listApplications,
+  moveApplication,
   updateApplication,
 } from "@/lib/applications";
-import { applicationSchema } from "@/lib/validators/application";
+import {
+  applicationSchema,
+  moveApplicationSchema,
+} from "@/lib/validators/application";
 
 const table = vi.hoisted(() => ({
   findMany: vi.fn(),
@@ -87,5 +91,53 @@ describe("applicationSchema", () => {
   it("rejects an impossible date and unknown status", () => {
     expect(parse({ appliedAt: "2026-02-30" }).success).toBe(false);
     expect(parse({ status: "GHOSTED" }).success).toBe(false);
+  });
+});
+
+describe("moveApplication", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-03-10T15:00:00Z") });
+    table.updateMany.mockResolvedValue({ count: 1 });
+    return () => vi.useRealTimers();
+  });
+
+  const current = (status: string, appliedAt: Date | null = null) =>
+    table.findFirst.mockResolvedValue({ status, appliedAt });
+  const written = () => table.updateMany.mock.calls[0][0];
+
+  it("dates a job that leaves Saved, scoped to the user", async () => {
+    current("SAVED");
+    expect(await moveApplication(ID, "APPLIED")).toBe(true);
+    expect(written()).toEqual({
+      where: { id: ID, userId: "me" },
+      data: { status: "APPLIED", appliedAt: new Date("2026-03-10T00:00:00Z") },
+    });
+  });
+
+  it.each([
+    ["SAVED", new Date("2026-01-02T00:00:00Z"), "APPLIED"],
+    ["APPLIED", null, "OFFER"],
+  ] as const)("leaves the date alone from %s (%s)", async (from, date, to) => {
+    current(from, date);
+    await moveApplication(ID, to);
+    expect(written().data).toEqual({ status: to });
+  });
+
+  it("does not write when the user has no such application", async () => {
+    table.findFirst.mockResolvedValue(null);
+    expect(await moveApplication(ID, "OFFER")).toBe(false);
+    expect(table.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects a bad id or status", () => {
+    expect(
+      moveApplicationSchema.safeParse({ id: ID, status: "OFFER" }).success,
+    ).toBe(true);
+    for (const value of [
+      { id: "nope", status: "OFFER" },
+      { id: ID, status: "HIRED" },
+    ]) {
+      expect(moveApplicationSchema.safeParse(value).success).toBe(false);
+    }
   });
 });
