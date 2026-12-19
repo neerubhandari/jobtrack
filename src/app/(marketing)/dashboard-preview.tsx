@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { STATUS_STYLES } from "@/lib/dashboard";
 import {
   STATUS_LABELS,
   type ApplicationStatusValue,
@@ -46,14 +47,6 @@ const SAMPLES: {
   },
 ];
 
-const STATUS_STYLES: Record<ApplicationStatusValue, string> = {
-  SAVED: "bg-zinc-100 text-zinc-700",
-  APPLIED: "bg-sky-100 text-sky-800",
-  INTERVIEWING: "bg-amber-100 text-amber-800",
-  OFFER: "bg-emerald-100 text-emerald-800",
-  REJECTED: "bg-rose-100 text-rose-800",
-};
-
 export function DashboardPreview() {
   return (
     <figure id="demo" className="w-full max-w-4xl scroll-mt-6">
@@ -90,7 +83,7 @@ export function DashboardPreview() {
                     {sample.role}
                   </TableCell>
                   <TableCell>
-                    <Badge className={STATUS_STYLES[sample.status]}>
+                    <Badge className={STATUS_STYLES[sample.status].badge}>
                       {STATUS_LABELS[sample.status]}
                     </Badge>
                   </TableCell>

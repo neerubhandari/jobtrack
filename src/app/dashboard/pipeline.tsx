@@ -35,7 +35,7 @@ export function Pipeline({
             <section
               key={status}
               aria-label={`${STATUS_LABELS[status]} column`}
-              className="flex min-h-64 min-w-52 flex-1 basis-0 flex-col gap-2 rounded-xl bg-card/60 p-3 ring-1 ring-foreground/10"
+              className="flex min-h-64 min-w-52 flex-1 basis-0 flex-col gap-2 rounded-xl bg-muted/50 p-3 ring-1 ring-foreground/10"
             >
               <div className="flex items-center justify-between">
                 <h3

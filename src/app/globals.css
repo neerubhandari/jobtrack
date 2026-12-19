@@ -128,15 +128,3 @@
     @apply font-sans;
   }
 }
-/* Navy and indigo colors for the dashboard. Used together with .dark. */
-.dashboard-theme {
-  --background: oklch(0.17 0.025 275);
-  --card: oklch(0.23 0.035 278);
-  --popover: oklch(0.23 0.035 278);
-  --primary: oklch(0.62 0.2 278);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.28 0.04 278);
-  --muted: oklch(0.28 0.04 278);
-  --muted-foreground: oklch(0.72 0.03 278);
-  --accent: oklch(0.3 0.05 278);
-}

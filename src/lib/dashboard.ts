@@ -59,20 +59,17 @@ export const STATUS_STYLES: Record<
   ApplicationStatusValue,
   { badge: string; text: string }
 > = {
-  SAVED: { badge: "bg-slate-400/15 text-slate-300", text: "text-slate-300" },
-  APPLIED: {
-    badge: "bg-indigo-400/15 text-indigo-300",
-    text: "text-indigo-300",
-  },
+  SAVED: { badge: "bg-zinc-100 text-zinc-700", text: "text-zinc-600" },
+  APPLIED: { badge: "bg-sky-100 text-sky-800", text: "text-sky-700" },
   INTERVIEWING: {
-    badge: "bg-amber-400/15 text-amber-300",
-    text: "text-amber-300",
+    badge: "bg-amber-100 text-amber-800",
+    text: "text-amber-700",
   },
   OFFER: {
-    badge: "bg-emerald-400/15 text-emerald-300",
-    text: "text-emerald-300",
+    badge: "bg-emerald-100 text-emerald-800",
+    text: "text-emerald-700",
   },
-  REJECTED: { badge: "bg-rose-400/15 text-rose-300", text: "text-rose-300" },
+  REJECTED: { badge: "bg-rose-100 text-rose-800", text: "text-rose-700" },
 };
 
 export function formatDate(date: Date | null) {

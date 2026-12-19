@@ -16,31 +16,31 @@ export function StatCards({
       label: "Total applied",
       value: stats.totalApplied,
       hint: "All time",
-      color: "text-indigo-400",
+      color: "text-indigo-600",
     },
     {
       label: "This week",
       value: stats.thisWeek,
       hint: "Last 7 days",
-      color: "text-teal-300",
+      color: "text-sky-700",
     },
     {
       label: "In interview",
       value: stats.interviewing,
       hint: "Active now",
-      color: "text-amber-300",
+      color: "text-amber-700",
     },
     {
       label: "Offers",
       value: stats.offers,
       hint: "Received",
-      color: "text-emerald-300",
+      color: "text-emerald-700",
     },
     {
       label: "Response rate",
       value: `${stats.responseRate}%`,
       hint: "Heard back",
-      color: "text-violet-300",
+      color: "text-violet-700",
     },
   ];
 
