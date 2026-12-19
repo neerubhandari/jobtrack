@@ -1,0 +1,23 @@
+# Local Supabase for development and e2e tests.
+# Settings not listed here use the CLI defaults.
+project_id = "jobtrack"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+# Must match the hosted project (check with `SHOW server_version;`).
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/confirm"]
+
+[auth.email]
+# New users are signed in straight away, so tests need no inbox.
+enable_confirmations = false
+
+[auth.rate_limit]
+# Every e2e test signs up new users, so the default of 30 is too low.
+sign_in_sign_ups = 1000

@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # Creates the route types (such as PageProps) that tsc needs.
+      - run: npx next typegen
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    name: E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Only the database, auth and API gateway are needed.
+      - run: >-
+          npx supabase start -x
+          realtime,storage-api,imgproxy,edge-runtime,logflare,vector,studio,postgres-meta,mailpit,postgrest,supavisor
+      - run: npx prisma migrate deploy
+        env:
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      # Builds and starts the app, then runs the tests.
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
