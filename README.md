@@ -20,6 +20,19 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## E2E tests
+
+E2E tests run against a local Supabase and need Docker. They never use the values in `.env.local`.
+
+```bash
+npx playwright install chromium   # first time only
+npx supabase start
+DIRECT_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres" npx prisma migrate deploy
+npm run test:e2e
+```
+
+Keep the `DIRECT_URL=` prefix, or Prisma migrates the database named in `.env.local`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
