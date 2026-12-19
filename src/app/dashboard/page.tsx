@@ -75,7 +75,15 @@ async function Overview() {
   return (
     <>
       <StatCards applications={applications} />
-      <Pipeline applications={applications} />
+      <Pipeline
+        applications={applications.map((a) => ({
+          id: a.id,
+          company: a.company,
+          role: a.role,
+          status: a.status,
+          applied: formatDate(a.appliedAt),
+        }))}
+      />
       <ApplicationTable
         // Only what the table shows is sent to the browser.
         rows={applications.map((a) => ({

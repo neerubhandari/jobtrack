@@ -6,9 +6,13 @@ import { redirect } from "next/navigation";
 import {
   createApplication,
   deleteApplication,
+  moveApplication,
   updateApplication,
 } from "@/lib/applications";
-import { applicationSchema } from "@/lib/validators/application";
+import {
+  applicationSchema,
+  moveApplicationSchema,
+} from "@/lib/validators/application";
 
 export type FormValues = Partial<
   Record<
@@ -67,4 +71,20 @@ export async function saveApplication(
 export async function removeApplication(id: string) {
   await deleteApplication(id);
   revalidatePath("/dashboard");
+}
+
+/** Saves a card dragged to another column. */
+export async function moveCard(
+  id: string,
+  status: string,
+): Promise<{ error?: string }> {
+  const parsed = moveApplicationSchema.safeParse({ id, status });
+  if (!parsed.success) return { error: "That move is not valid" };
+
+  if (!(await moveApplication(parsed.data.id, parsed.data.status))) {
+    return { error: "Application not found" };
+  }
+
+  revalidatePath("/dashboard");
+  return {};
 }
