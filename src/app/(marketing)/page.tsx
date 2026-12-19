@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DashboardPreview } from "@/app/(marketing)/dashboard-preview";
 import { DemoButton } from "@/app/(marketing)/demo-button";
+import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -43,14 +44,11 @@ export default function HomePage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-160 bg-[radial-gradient(60%_60%_at_50%_0%,var(--color-indigo-100),transparent)]"
       />
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          JobTrack
-        </Link>
+      <SiteHeader>
         <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
           Log in
         </Link>
-      </header>
+      </SiteHeader>
       <main className="mx-auto flex w-full max-w-5xl flex-col items-center gap-16 px-6 pt-12 pb-20">
         <section className="flex w-full flex-col items-center gap-6 text-center">
           <h1 className="max-w-3xl text-5xl font-semibold tracking-tighter text-balance sm:text-6xl">
