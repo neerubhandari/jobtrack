@@ -1,31 +1,56 @@
+import { BriefcaseBusiness, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { logout } from "@/app/(auth)/actions";
 import { ApplicationTable } from "@/app/dashboard/applications/application-table";
+import { Pipeline } from "@/app/dashboard/pipeline";
+import { StatCards } from "@/app/dashboard/stat-cards";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { listApplications } from "@/lib/applications";
 import { requireUser } from "@/lib/auth";
+import { formatDate } from "@/lib/dashboard";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard · JobTrack" };
 
 export default function DashboardPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-6">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <Suspense fallback={<p className="text-sm">Loading…</p>}>
-        <Account />
-      </Suspense>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg font-medium">Applications</h2>
-        <Link href="/dashboard/applications/new" className={buttonVariants()}>
-          Add application
-        </Link>
-      </div>
-      <Suspense fallback={<p className="text-sm">Loading…</p>}>
-        <ApplicationTable />
-      </Suspense>
-    </main>
+    <>
+      <header className="border-b">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
+          <Link href="/" className="flex items-center gap-3 rounded-lg">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <BriefcaseBusiness aria-hidden="true" className="size-5" />
+            </span>
+            <div>
+              <h1 className="font-semibold">JobTrack</h1>
+              <p className="text-xs text-muted-foreground">
+                Your job search at a glance
+              </p>
+            </div>
+          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Suspense fallback={null}>
+              <Account />
+            </Suspense>
+            <Link
+              href="/dashboard/applications/new"
+              className={cn(buttonVariants({ size: "lg" }))}
+            >
+              <Plus aria-hidden="true" />
+              Add application
+            </Link>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
+        <Suspense fallback={<p className="text-sm">Loading…</p>}>
+          <Overview />
+        </Suspense>
+      </main>
+    </>
   );
 }
 
@@ -33,13 +58,36 @@ async function Account() {
   const user = await requireUser();
 
   return (
-    <div className="flex items-center justify-between gap-4">
-      <p className="text-sm">Signed in as {user.email}</p>
+    <>
+      <p className="text-sm text-muted-foreground">Signed in as {user.email}</p>
       <form action={logout}>
-        <Button type="submit" variant="outline">
+        <Button type="submit" variant="outline" size="lg">
           Log out
         </Button>
       </form>
-    </div>
+    </>
+  );
+}
+
+async function Overview() {
+  const applications = await listApplications();
+
+  return (
+    <>
+      <StatCards applications={applications} />
+      <Pipeline applications={applications} />
+      <ApplicationTable
+        // Only what the table shows is sent to the browser.
+        rows={applications.map((a) => ({
+          id: a.id,
+          company: a.company,
+          role: a.role,
+          status: a.status,
+          jobUrl: a.jobUrl,
+          applied: formatDate(a.appliedAt),
+          updated: formatDate(a.updatedAt),
+        }))}
+      />
+    </>
   );
 }
