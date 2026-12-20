@@ -2,6 +2,7 @@
 
 import {
   BriefcaseBusiness,
+  CalendarCheck,
   CircleHelp,
   LayoutDashboard,
   Library,
@@ -30,6 +31,7 @@ const ICONS: Record<NavHref, typeof LayoutDashboard> = {
   "/dashboard": LayoutDashboard,
   "/dashboard/applications": BriefcaseBusiness,
   "/dashboard/paths": Route,
+  "/dashboard/interviews": CalendarCheck,
   "/dashboard/learning/skills": Library,
   "/dashboard/learning/topics": ListChecks,
   "/dashboard/learning/notes": NotebookPen,

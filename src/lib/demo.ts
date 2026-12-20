@@ -244,3 +244,42 @@ export function isExpiredDemo(
     now.getTime() - Date.parse(user.created_at) > DEMO_LIFETIME_MS
   );
 }
+
+type InterviewSample = [
+  company: string,
+  type: "HR" | "TECHNICAL",
+  inDays: number,
+  hour: number,
+  skills: string[],
+];
+
+// For the applications that are at the interview stage.
+const INTERVIEW_SAMPLES: InterviewSample[] = [
+  ["Lumen Labs", "TECHNICAL", 3, 10, ["React", "TypeScript"]],
+  ["Harbor & Co", "HR", 6, 14, []],
+];
+
+/**
+ * Sample interviews for the demo applications, given their ids by company.
+ * The checklist and attached skills are added by the caller.
+ */
+export function buildDemoInterviews(
+  userId: string,
+  applicationIds: Map<string, string>,
+  now: Date,
+) {
+  const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
+
+  return INTERVIEW_SAMPLES.flatMap(([company, type, inDays, hour, skills]) => {
+    const applicationId = applicationIds.get(company);
+    // The visitor may have deleted that application.
+    if (!applicationId) return [];
+    return {
+      userId,
+      applicationId,
+      type,
+      scheduledAt: new Date(today + inDays * DAY_MS + hour * 60 * 60 * 1000),
+      skills,
+    };
+  });
+}

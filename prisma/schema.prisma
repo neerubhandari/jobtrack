@@ -15,6 +15,27 @@ enum ApplicationStatus {
   REJECTED
 }
 
+enum InterviewType {
+  HR
+  TECHNICAL
+  CODING
+  SYSTEM_DESIGN
+  FINAL
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum InterviewOutcome {
+  PENDING
+  PASSED
+  REJECTED
+  WAITING
+}
+
 enum JobType {
   FULL_TIME
   PART_TIME
@@ -97,26 +118,31 @@ model User {
   notes        Note[]
   resources    Resource[]
   questions    Question[]
+  interviews   Interview[]
 }
 
 model JobApplication {
-  id        String            @id @default(uuid()) @db.Uuid
-  userId    String            @db.Uuid
-  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  company   String
-  role      String
+  id            String            @id @default(uuid()) @db.Uuid
+  userId        String            @db.Uuid
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company       String
+  role          String
   location      String?
   jobType       JobType?
   salary        String?
   contactPerson String?
   resume        Resume?
-  status    ApplicationStatus @default(SAVED)
-  notes     String?
-  jobUrl    String?
-  appliedAt DateTime?         @db.Timestamptz(3)
-  createdAt DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime          @updatedAt @db.Timestamptz(3)
+  status        ApplicationStatus @default(SAVED)
+  notes         String?
+  jobUrl        String?
+  appliedAt     DateTime?         @db.Timestamptz(3)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
 
+  interviews Interview[]
+
+  // Lets other tables point at an application and its owner together.
+  @@unique([id, userId])
   @@index([userId])
 }
 
@@ -130,10 +156,10 @@ model Resume {
 }
 
 model Skill {
-  id     String @id @default(uuid()) @db.Uuid
-  userId String @db.Uuid
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name   String
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @db.Uuid
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
   // The name in lower case, so "React" and "react" count as the same skill.
   nameKey       String
   category      SkillCategory
@@ -147,13 +173,14 @@ model Skill {
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
 
-  topics        Topic[]
-  pathSkills    PathSkill[]
-  studyNotes    Note[]
-  resources     Resource[]
-  questions     Question[]
-  prerequisites SkillPrerequisite[] @relation("needs")
-  neededBy      SkillPrerequisite[] @relation("neededBy")
+  topics          Topic[]
+  pathSkills      PathSkill[]
+  interviewSkills InterviewSkill[]
+  studyNotes      Note[]
+  resources       Resource[]
+  questions       Question[]
+  prerequisites   SkillPrerequisite[] @relation("needs")
+  neededBy        SkillPrerequisite[] @relation("neededBy")
 
   // Also serves lookups by userId alone.
   @@unique([userId, nameKey])
@@ -162,13 +189,13 @@ model Skill {
 }
 
 model Topic {
-  id      String @id @default(uuid()) @db.Uuid
-  userId  String @db.Uuid
-  skillId String @db.Uuid
+  id            String      @id @default(uuid()) @db.Uuid
+  userId        String      @db.Uuid
+  skillId       String      @db.Uuid
   // Both columns, so a topic can never sit under another user's skill.
-  skill   Skill  @relation(fields: [skillId, userId], references: [id, userId], onDelete: Cascade)
-  name    String
-  nameKey String
+  skill         Skill       @relation(fields: [skillId, userId], references: [id, userId], onDelete: Cascade)
+  name          String
+  nameKey       String
   description   String?
   status        SkillStatus @default(TO_LEARN)
   // 1 to 5, checked by the database too.
@@ -185,7 +212,10 @@ model Topic {
   resources  Resource[]
   questions  Question[]
 
+  interviewTopics InterviewTopic[]
+
   @@unique([skillId, nameKey])
+  @@unique([id, userId])
   @@index([userId])
 }
 
@@ -279,19 +309,19 @@ model Resource {
 
 // Linked like Note: clearing a skill or topic keeps the question.
 model Question {
-  id         String         @id @default(uuid()) @db.Uuid
-  userId     String         @db.Uuid
-  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  skillId    String?        @db.Uuid
-  skill      Skill?         @relation(fields: [skillId], references: [id], onDelete: SetNull)
-  topicId    String?        @db.Uuid
-  topic      Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
-  text       String
-  type       QuestionType   @default(TECHNICAL)
-  difficulty Difficulty     @default(MEDIUM)
+  id              String         @id @default(uuid()) @db.Uuid
+  userId          String         @db.Uuid
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId         String?        @db.Uuid
+  skill           Skill?         @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  topicId         String?        @db.Uuid
+  topic           Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  text            String
+  type            QuestionType   @default(TECHNICAL)
+  difficulty      Difficulty     @default(MEDIUM)
   // The user's own words, and what to check them against.
-  answer     String?
-  reference  String?
+  answer          String?
+  reference       String?
   // 1 to 5, checked by the database too.
   confidence      Int?
   status          PracticeStatus @default(NOT_PRACTICED)
@@ -300,5 +330,84 @@ model Question {
   createdAt       DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
 
+  interviews InterviewQuestion[]
+
+  @@unique([id, userId])
   @@index([userId])
+}
+
+model Interview {
+  id            String           @id @default(uuid()) @db.Uuid
+  userId        String           @db.Uuid
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicationId String           @db.Uuid
+  // Both columns, so an interview can never sit under another user's application.
+  application   JobApplication   @relation(fields: [applicationId, userId], references: [id, userId], onDelete: Cascade)
+  // Stored as the wall-clock time that was entered, read back as UTC.
+  scheduledAt   DateTime         @db.Timestamptz(3)
+  type          InterviewType    @default(TECHNICAL)
+  status        InterviewStatus  @default(SCHEDULED)
+  outcome       InterviewOutcome @default(PENDING)
+  notes         String?
+  feedback      String?
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @db.Timestamptz(3)
+
+  checklist InterviewChecklistItem[]
+  skills    InterviewSkill[]
+  topics    InterviewTopic[]
+  questions InterviewQuestion[]
+
+  @@unique([id, userId])
+  @@index([userId, scheduledAt])
+  @@index([applicationId])
+}
+
+model InterviewChecklistItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  interviewId String    @db.Uuid
+  interview   Interview @relation(fields: [interviewId, userId], references: [id, userId], onDelete: Cascade)
+  text        String
+  done        Boolean   @default(false)
+  position    Int       @default(0)
+
+  @@index([interviewId])
+  @@index([userId])
+}
+
+model InterviewSkill {
+  userId      String    @db.Uuid
+  interviewId String    @db.Uuid
+  skillId     String    @db.Uuid
+  interview   Interview @relation(fields: [interviewId, userId], references: [id, userId], onDelete: Cascade)
+  skill       Skill     @relation(fields: [skillId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([interviewId, skillId])
+  @@index([userId])
+  @@index([skillId])
+}
+
+model InterviewTopic {
+  userId      String    @db.Uuid
+  interviewId String    @db.Uuid
+  topicId     String    @db.Uuid
+  interview   Interview @relation(fields: [interviewId, userId], references: [id, userId], onDelete: Cascade)
+  topic       Topic     @relation(fields: [topicId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([interviewId, topicId])
+  @@index([userId])
+  @@index([topicId])
+}
+
+model InterviewQuestion {
+  userId      String    @db.Uuid
+  interviewId String    @db.Uuid
+  questionId  String    @db.Uuid
+  interview   Interview @relation(fields: [interviewId, userId], references: [id, userId], onDelete: Cascade)
+  question    Question  @relation(fields: [questionId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([interviewId, questionId])
+  @@index([userId])
+  @@index([questionId])
 }

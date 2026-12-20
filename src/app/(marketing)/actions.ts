@@ -6,11 +6,13 @@ import { requireUser, syncUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   buildDemoApplications,
+  buildDemoInterviews,
   buildDemoMaterial,
   buildDemoQuestions,
   buildDemoSkills,
   buildDemoTopics,
 } from "@/lib/demo";
+import { DEFAULT_CHECKLISTS } from "@/lib/interview-rows";
 import { addPath } from "@/lib/paths";
 import { createClient } from "@/lib/supabase/server";
 import { PATH_KINDS } from "@/lib/validators/path";
@@ -73,6 +75,49 @@ export async function prepareDemo() {
           new Map(skills.map((skill) => [skill.nameKey, skill.id])),
         ),
       });
+    }
+    if ((await db.interview.count({ where: { userId: user.id } })) === 0) {
+      const [applications, skills] = await Promise.all([
+        db.jobApplication.findMany({
+          where: { userId: user.id },
+          select: { id: true, company: true },
+        }),
+        db.skill.findMany({
+          where: { userId: user.id },
+          select: { id: true, nameKey: true },
+        }),
+      ]);
+      const skillIds = new Map(skills.map((s) => [s.nameKey, s.id]));
+      const samples = buildDemoInterviews(
+        user.id,
+        new Map(applications.map((a) => [a.company, a.id])),
+        new Date(),
+      );
+      for (const { skills: names, ...data } of samples) {
+        const interview = await db.interview.create({
+          data: {
+            ...data,
+            checklist: {
+              create: DEFAULT_CHECKLISTS[data.type].map((text, position) => ({
+                text,
+                // Part of the way through, so progress is not empty.
+                done: position === 0,
+                position,
+              })),
+            },
+          },
+        });
+        const attached = names.flatMap((name) => {
+          const skillId = skillIds.get(name.toLowerCase());
+          return skillId
+            ? { userId: user.id, interviewId: interview.id, skillId }
+            : [];
+        });
+        await db.interviewSkill.createMany({
+          data: attached,
+          skipDuplicates: true,
+        });
+      }
     }
     // After the samples, so their statuses are kept.
     if ((await db.careerPath.count({ where: { userId: user.id } })) === 0) {
