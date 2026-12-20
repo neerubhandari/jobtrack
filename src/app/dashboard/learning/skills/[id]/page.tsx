@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { Prerequisites } from "@/app/dashboard/learning/skills/[id]/prerequisites";
 import { StarterTopicsButton } from "@/app/dashboard/learning/skills/[id]/starter-topics-button";
 import { TopicList } from "@/app/dashboard/learning/topics/topic-list";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { listPrerequisites } from "@/lib/paths";
 import { skillProgress } from "@/lib/progress";
+import { listSkills } from "@/lib/skills";
 import { SKILL_STATUS_STYLES } from "@/lib/skill-filters";
 import { starterTopics } from "@/lib/starter-topics";
 import { toTopicRow } from "@/lib/topic-rows";
@@ -41,6 +44,13 @@ async function SkillDetail({ params }: Pick<Props, "params">) {
 
   const progress = skillProgress(skill.status, skill.topics);
   const now = new Date();
+  const [skills, edges] = await Promise.all([
+    listSkills(),
+    listPrerequisites(),
+  ]);
+  const requiredIds = new Set(
+    edges.filter((e) => e.skillId === skill.id).map((e) => e.prerequisiteId),
+  );
 
   return (
     <>
@@ -73,6 +83,18 @@ async function SkillDetail({ params }: Pick<Props, "params">) {
         <Progress value={progress} aria-label={`${skill.name} progress`} />
         <p className="text-sm">{progress}% complete</p>
       </div>
+
+      <Prerequisites
+        skillId={skill.id}
+        required={skills
+          .filter((s) => requiredIds.has(s.id))
+          .map((s) => ({ id: s.id, name: s.name }))}
+        options={Object.fromEntries(
+          skills
+            .filter((s) => s.id !== skill.id && !requiredIds.has(s.id))
+            .map((s) => [s.id, s.name]),
+        )}
+      />
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">

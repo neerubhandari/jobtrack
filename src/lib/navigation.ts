@@ -5,6 +5,7 @@ export const NAV_GROUPS = [
     items: [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/dashboard/applications", label: "Job Applications" },
+      { href: "/dashboard/paths", label: "Career Paths" },
     ],
   },
   {

@@ -9,7 +9,9 @@ import {
   buildDemoSkills,
   buildDemoTopics,
 } from "@/lib/demo";
+import { addPath } from "@/lib/paths";
 import { createClient } from "@/lib/supabase/server";
+import { PATH_KINDS } from "@/lib/validators/path";
 
 /**
  * Fills a new demo account with sample data, then opens the dashboard.
@@ -45,6 +47,10 @@ export async function prepareDemo() {
         ),
         skipDuplicates: true,
       });
+    }
+    // After the samples, so their statuses are kept.
+    if ((await db.careerPath.count({ where: { userId: user.id } })) === 0) {
+      for (const kind of PATH_KINDS) await addPath(kind);
     }
   }
 

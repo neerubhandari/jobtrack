@@ -34,7 +34,9 @@ test("topics drive a skill's progress and revision list", async ({ page }) => {
   await expect(page.getByText("100% complete")).toBeVisible();
 
   await page.getByRole("button", { name: "Add starter topics" }).click();
-  await expect(page.getByRole("status")).toContainText("Added 13 topics.");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Added 13 topics." }),
+  ).toBeVisible();
   await expect(topics(page)).toHaveCount(14);
 
   await page.getByRole("link", { name: "Learning Topics" }).click();

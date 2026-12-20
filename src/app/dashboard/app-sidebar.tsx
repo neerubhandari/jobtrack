@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, LayoutDashboard, Library, ListChecks } from "lucide-react";
+import { BriefcaseBusiness, LayoutDashboard, Library, ListChecks, Route } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -21,6 +21,7 @@ import { isActivePath, NAV_GROUPS, type NavHref } from "@/lib/navigation";
 const ICONS: Record<NavHref, typeof LayoutDashboard> = {
   "/dashboard": LayoutDashboard,
   "/dashboard/applications": BriefcaseBusiness,
+  "/dashboard/paths": Route,
   "/dashboard/learning/skills": Library,
   "/dashboard/learning/topics": ListChecks,
 };

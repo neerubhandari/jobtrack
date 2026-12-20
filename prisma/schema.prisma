@@ -48,6 +48,17 @@ enum SkillLevel {
   ADVANCED
 }
 
+enum PathKind {
+  FRONTEND_FULL_STACK
+  AI_ENGINEERING
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
 model User {
   // Same value as the Supabase auth.users id, so there is no default.
   id           String           @id @db.Uuid
@@ -56,6 +67,7 @@ model User {
   updatedAt    DateTime         @updatedAt @db.Timestamptz(3)
   applications JobApplication[]
   skills       Skill[]
+  careerPaths  CareerPath[]
 }
 
 model JobApplication {
@@ -107,6 +119,9 @@ model Skill {
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
 
   topics        Topic[]
+  pathSkills    PathSkill[]
+  prerequisites SkillPrerequisite[] @relation("needs")
+  neededBy      SkillPrerequisite[] @relation("neededBy")
 
   // Also serves lookups by userId alone.
   @@unique([userId, nameKey])
@@ -135,5 +150,57 @@ model Topic {
   updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
 
   @@unique([skillId, nameKey])
+  @@index([userId])
+}
+
+model CareerPath {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @db.Uuid
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      PathKind
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  stages    PathStage[]
+
+  @@unique([userId, kind])
+  @@unique([id, userId])
+}
+
+model PathStage {
+  id       String      @id @default(uuid()) @db.Uuid
+  userId   String      @db.Uuid
+  pathId   String      @db.Uuid
+  path     CareerPath  @relation(fields: [pathId, userId], references: [id, userId], onDelete: Cascade)
+  name     String
+  position Int
+  skills   PathSkill[]
+
+  @@unique([id, pathId, userId])
+  @@index([pathId])
+}
+
+// A skill's place in a path. The skill itself is shared between paths.
+model PathSkill {
+  userId   String    @db.Uuid
+  pathId   String    @db.Uuid
+  stageId  String    @db.Uuid
+  skillId  String    @db.Uuid
+  stage    PathStage @relation(fields: [stageId, pathId, userId], references: [id, pathId, userId], onDelete: Cascade)
+  skill    Skill     @relation(fields: [skillId, userId], references: [id, userId], onDelete: Cascade)
+  priority Priority  @default(MEDIUM)
+  position Int       @default(0)
+
+  // Once per path.
+  @@id([pathId, skillId])
+  @@index([userId])
+}
+
+model SkillPrerequisite {
+  userId         String @db.Uuid
+  skillId        String @db.Uuid
+  prerequisiteId String @db.Uuid
+  skill          Skill  @relation("needs", fields: [skillId, userId], references: [id, userId], onDelete: Cascade)
+  prerequisite   Skill  @relation("neededBy", fields: [prerequisiteId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([skillId, prerequisiteId])
   @@index([userId])
 }

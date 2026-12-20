@@ -95,7 +95,9 @@ test("a demo visitor starts with sample skills", async ({ page }) => {
   await page.getByRole("button", { name: "View Demo" }).click();
   await expect(page.getByText("You are trying the demo")).toBeVisible();
   await openSkills(page);
-  await expect(skills(page)).toHaveCount(6);
+  // Six rated samples, plus the other skills in the two career paths.
+  await expect(skills(page).filter({ hasText: "Zustand" })).toHaveCount(1);
+  await expect(skills(page).filter({ hasText: "PyTorch" })).toHaveCount(1);
 });
 
 test.describe("on a phone", () => {
