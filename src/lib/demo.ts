@@ -1,4 +1,10 @@
 import type { ApplicationStatusValue } from "@/lib/validators/application";
+import {
+  skillNameKey,
+  type SkillCategoryValue,
+  type SkillLevelValue,
+  type SkillStatusValue,
+} from "@/lib/validators/skill";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -55,6 +61,43 @@ export function buildDemoApplications(userId: string, now: Date) {
         createdAt: date,
       };
     },
+  );
+}
+
+type SkillSample = [
+  name: string,
+  category: SkillCategoryValue,
+  status: SkillStatusValue,
+  level: SkillLevelValue,
+  confidence: number | null,
+  daysAgo: number | null,
+];
+
+const SKILL_SAMPLES: SkillSample[] = [
+  ["React", "FRONTEND", "PRACTICING", "INTERMEDIATE", 4, 1],
+  ["TypeScript", "FUNDAMENTALS", "LEARNING", "INTERMEDIATE", 3, 2],
+  ["Redux", "FRONTEND", "LEARNING", "BEGINNER", 2, 5],
+  ["Zustand", "FRONTEND", "TO_LEARN", "BEGINNER", null, null],
+  ["Node.js", "BACKEND", "READY", "INTERMEDIATE", 4, 8],
+  ["Azure", "CLOUD", "TO_LEARN", "BEGINNER", 1, null],
+];
+
+/** Sample skills for a new demo account, dated relative to today. */
+export function buildDemoSkills(userId: string, now: Date) {
+  const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
+
+  return SKILL_SAMPLES.map(
+    ([name, category, status, level, confidence, daysAgo]) => ({
+      userId,
+      name,
+      nameKey: skillNameKey(name),
+      category,
+      status,
+      level,
+      confidence,
+      lastStudiedAt:
+        daysAgo === null ? null : new Date(today - daysAgo * DAY_MS),
+    }),
   );
 }
 

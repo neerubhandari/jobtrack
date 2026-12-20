@@ -1,10 +1,19 @@
 /** Sidebar entries. Only pages that exist are listed. */
-export const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/dashboard/applications", label: "Job Applications" },
+export const NAV_GROUPS = [
+  {
+    label: null,
+    items: [
+      { href: "/dashboard", label: "Dashboard" },
+      { href: "/dashboard/applications", label: "Job Applications" },
+    ],
+  },
+  {
+    label: "Learning Hub",
+    items: [{ href: "/dashboard/learning/skills", label: "Skills Library" }],
+  },
 ] as const;
 
-export type NavHref = (typeof NAV_ITEMS)[number]["href"];
+export type NavHref = (typeof NAV_GROUPS)[number]["items"][number]["href"];
 
 /** True when the sidebar entry covers the current page. */
 export function isActivePath(href: NavHref, pathname: string) {

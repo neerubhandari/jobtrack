@@ -23,6 +23,31 @@ enum JobType {
   TEMPORARY
 }
 
+enum SkillCategory {
+  FRONTEND
+  BACKEND
+  FUNDAMENTALS
+  DATABASES
+  TESTING
+  DEVOPS
+  CLOUD
+  AI
+  SYSTEM_DESIGN
+}
+
+enum SkillStatus {
+  TO_LEARN
+  LEARNING
+  PRACTICING
+  READY
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
 model User {
   // Same value as the Supabase auth.users id, so there is no default.
   id           String           @id @db.Uuid
@@ -30,6 +55,7 @@ model User {
   createdAt    DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime         @updatedAt @db.Timestamptz(3)
   applications JobApplication[]
+  skills       Skill[]
 }
 
 model JobApplication {
@@ -60,4 +86,26 @@ model Resume {
   fileName      String
   data          Bytes
   createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+}
+
+model Skill {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  // The name in lower case, so "React" and "react" count as the same skill.
+  nameKey       String
+  category      SkillCategory
+  description   String?
+  status        SkillStatus   @default(TO_LEARN)
+  level         SkillLevel    @default(BEGINNER)
+  // 1 to 5, checked by the database too.
+  confidence    Int?
+  notes         String?
+  lastStudiedAt DateTime?     @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+
+  // Also serves lookups by userId alone.
+  @@unique([userId, nameKey])
 }

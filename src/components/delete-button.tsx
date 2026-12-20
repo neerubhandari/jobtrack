@@ -1,6 +1,5 @@
 "use client";
 
-import { removeApplication } from "@/app/dashboard/applications/actions";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,7 +12,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export function DeleteButton({ id, label }: { id: string; label: string }) {
+export function DeleteButton({
+  action,
+  title,
+  label,
+}: {
+  action: () => Promise<void>;
+  title: string;
+  label: string;
+}) {
   return (
     <AlertDialog>
       <AlertDialogTrigger
@@ -24,14 +31,14 @@ export function DeleteButton({ id, label }: { id: string; label: string }) {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this application?</AlertDialogTitle>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>
             {label} will be permanently deleted.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <form action={removeApplication.bind(null, id)}>
+          <form action={action}>
             <Button type="submit" variant="destructive" className="w-full">
               Delete
             </Button>

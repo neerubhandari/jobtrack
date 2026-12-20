@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { requireUser, syncUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { buildDemoApplications } from "@/lib/demo";
+import { buildDemoApplications, buildDemoSkills } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -20,6 +20,12 @@ export async function prepareDemo() {
     if (count === 0) {
       await db.jobApplication.createMany({
         data: buildDemoApplications(user.id, new Date()),
+      });
+    }
+    if ((await db.skill.count({ where: { userId: user.id } })) === 0) {
+      await db.skill.createMany({
+        data: buildDemoSkills(user.id, new Date()),
+        skipDuplicates: true,
       });
     }
   }

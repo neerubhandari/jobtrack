@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, LayoutDashboard } from "lucide-react";
+import { BriefcaseBusiness, LayoutDashboard, Library } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -9,17 +9,19 @@ import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { isActivePath, NAV_ITEMS, type NavHref } from "@/lib/navigation";
+import { isActivePath, NAV_GROUPS, type NavHref } from "@/lib/navigation";
 
 const ICONS: Record<NavHref, typeof LayoutDashboard> = {
   "/dashboard": LayoutDashboard,
   "/dashboard/applications": BriefcaseBusiness,
+  "/dashboard/learning/skills": Library,
 };
 
 export function AppSidebar() {
@@ -38,14 +40,12 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <nav aria-label="App">
-            {/* The path is unknown while pages with an id are prerendered. */}
-            <Suspense fallback={<NavMenu pathname="" />}>
-              <ActiveNavMenu />
-            </Suspense>
-          </nav>
-        </SidebarGroup>
+        <nav aria-label="App">
+          {/* The path is unknown while pages with an id are prerendered. */}
+          <Suspense fallback={<NavMenu pathname="" />}>
+            <ActiveNavMenu />
+          </Suspense>
+        </nav>
       </SidebarContent>
     </Sidebar>
   );
@@ -58,27 +58,30 @@ function ActiveNavMenu() {
 function NavMenu({ pathname }: { pathname: string }) {
   const { setOpenMobile } = useSidebar();
 
-  return (
-    <SidebarMenu>
-      {NAV_ITEMS.map(({ href, label }) => {
-        const Icon = ICONS[href];
-        const active = isActivePath(href, pathname);
-        return (
-          <SidebarMenuItem key={href}>
-            <SidebarMenuButton
-              isActive={active}
-              tooltip={label}
-              render={
-                <Link href={href} aria-current={active ? "page" : undefined} />
-              }
-              onClick={() => setOpenMobile(false)}
-            >
-              <Icon aria-hidden="true" />
-              <span>{label}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
-      })}
-    </SidebarMenu>
-  );
+  return NAV_GROUPS.map((group) => (
+    <SidebarGroup key={group.label ?? "main"}>
+      {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
+      <SidebarMenu>
+        {group.items.map(({ href, label }) => {
+          const Icon = ICONS[href];
+          const active = isActivePath(href, pathname);
+          return (
+            <SidebarMenuItem key={href}>
+              <SidebarMenuButton
+                isActive={active}
+                tooltip={label}
+                render={
+                  <Link href={href} aria-current={active ? "page" : undefined} />
+                }
+                onClick={() => setOpenMobile(false)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          );
+        })}
+      </SidebarMenu>
+    </SidebarGroup>
+  ));
 }
