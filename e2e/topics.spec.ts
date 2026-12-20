@@ -78,7 +78,8 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "View Demo" }).click();
     await expect(page.getByText("You are trying the demo")).toBeVisible();
     await page.goto("/dashboard/learning/topics");
-    await expect(topics(page)).toHaveCount(6);
+    // The demo roadmaps bring starter topics along with their six samples.
+    await expect(topics(page).nth(5)).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390);

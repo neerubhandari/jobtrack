@@ -64,7 +64,8 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "View Demo" }).click();
     await expect(page.getByText("You are trying the demo")).toBeVisible();
     await page.goto("/dashboard/learning/questions");
-    await expect(questions(page)).toHaveCount(4);
+    // Starter questions come with the demo roadmaps, beside the four samples.
+    await expect(questions(page).nth(3)).toBeVisible();
     await page.getByRole("button", { name: "Review later" }).click();
     await expect(questions(page)).toHaveCount(1);
     expect(

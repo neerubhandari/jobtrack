@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PATH_TEMPLATES, TEMPLATE_PREREQUISITES } from "@/lib/path-templates";
 import { createsCycle } from "@/lib/roadmap";
+import { starterQuestions } from "@/lib/starter-questions";
+import { starterTopics } from "@/lib/starter-topics";
 import {
   MAX_PREREQUISITES,
   pathIdSchema,
@@ -12,7 +14,9 @@ import {
   type PathSkillInput,
 } from "@/lib/validators/path";
 import { toNameKey } from "@/lib/validators/fields";
+import { MAX_QUESTIONS } from "@/lib/validators/question";
 import { MAX_SKILLS } from "@/lib/validators/skill";
+import { MAX_TOPICS } from "@/lib/validators/topic";
 
 // Every query here is scoped to the signed-in user. Ids from the client only
 // ever narrow that scope.
@@ -94,6 +98,29 @@ export async function addPath(
         select: { id: true, nameKey: true },
       });
       const ids = new Map(all.map((skill) => [skill.nameKey, skill.id]));
+
+      // Only for skills made just now, so topics the user deleted stay gone.
+      const topics = [];
+      const questions = [];
+      for (const skill of missing) {
+        const skillId = ids.get(skill.nameKey)!;
+        for (const [position, name] of starterTopics(skill.name).entries()) {
+          topics.push({ userId, skillId, name, nameKey: toNameKey(name), position });
+        }
+        for (const [type, difficulty, text] of starterQuestions(skill.name)) {
+          questions.push({ userId, skillId, type, difficulty, text });
+        }
+      }
+      const [topicCount, questionCount] = await Promise.all([
+        tx.topic.count({ where: { userId } }),
+        tx.question.count({ where: { userId } }),
+      ]);
+      if (topicCount + topics.length <= MAX_TOPICS) {
+        await tx.topic.createMany({ data: topics, skipDuplicates: true });
+      }
+      if (questionCount + questions.length <= MAX_QUESTIONS) {
+        await tx.question.createMany({ data: questions });
+      }
 
       for (const [position, stage] of stages.entries()) {
         const { id: stageId } = await tx.pathStage.create({
