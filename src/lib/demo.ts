@@ -40,6 +40,27 @@ const SAMPLES: Sample[] = [
   ["Orchard Works", "React Developer", "SAVED", 0, "Seattle, WA", "$100k–$120k", undefined, "Apply this week."],
 ];
 
+type Extra = {
+  followUpInDays: number;
+  recruiterEmail?: string;
+  recruiterPhone?: string;
+  jobDescription?: string;
+};
+
+// By company. The .example domain can never receive mail, and the numbers are
+// in the reserved fictional range.
+const EXTRAS: Record<string, Extra> = {
+  "Lumen Labs": {
+    followUpInDays: 2,
+    recruiterEmail: "priya.shah@lumenlabs.example",
+    recruiterPhone: "555-0142",
+    jobDescription:
+      "We are looking for a Full Stack Developer to build our product with React, TypeScript and Node.js. You will work with PostgreSQL, write tests, and ship through CI/CD pipelines. Experience with Next.js and Docker is a plus.",
+  },
+  Bluepeak: { followUpInDays: -1 },
+  Fernway: { followUpInDays: 5, recruiterEmail: "alex.kim@fernway.example" },
+};
+
 /** Sample data for a new demo account, dated relative to today. */
 export function buildDemoApplications(userId: string, now: Date) {
   const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
@@ -59,6 +80,12 @@ export function buildDemoApplications(userId: string, now: Date) {
         notes: notes ?? null,
         appliedAt: status === "SAVED" ? null : date,
         createdAt: date,
+        recruiterEmail: EXTRAS[company]?.recruiterEmail ?? null,
+        recruiterPhone: EXTRAS[company]?.recruiterPhone ?? null,
+        jobDescription: EXTRAS[company]?.jobDescription ?? null,
+        followUpAt: EXTRAS[company]
+          ? new Date(today + EXTRAS[company].followUpInDays * DAY_MS)
+          : null,
       };
     },
   );

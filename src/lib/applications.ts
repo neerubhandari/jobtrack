@@ -22,6 +22,8 @@ export async function listApplications() {
   return db.jobApplication.findMany({
     where: { userId },
     include: withResumeName,
+    // Can be long, and no list shows it.
+    omit: { jobDescription: true },
     orderBy: { createdAt: "desc" },
   });
 }
@@ -148,6 +150,17 @@ export async function moveApplication(
       id,
     );
   }
+  return count > 0;
+}
+
+/** Removes the follow-up date. False when the user has no such application. */
+export async function clearFollowUp(id: string) {
+  const { id: userId } = await requireUser();
+  if (!applicationIdSchema.safeParse(id).success) return false;
+  const { count } = await db.jobApplication.updateMany({
+    where: { id, userId },
+    data: { followUpAt: null },
+  });
   return count > 0;
 }
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { logActivity } from "@/lib/activity";
 
 import {
+  clearFollowUp,
   createApplication,
   deleteApplication,
   getApplication,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/applications";
 import {
   applicationSchema,
+  MAX_JOB_DESCRIPTION,
   moveApplicationSchema,
 } from "@/lib/validators/application";
 
@@ -100,6 +102,27 @@ describe("applications are scoped to the signed-in user", () => {
   });
 });
 
+describe("clearFollowUp", () => {
+  it("only clears the signed-in user's application", async () => {
+    table.updateMany.mockResolvedValue({ count: 1 });
+    expect(await clearFollowUp(ID)).toBe(true);
+    expect(table.updateMany.mock.calls[0][0]).toEqual({
+      where: { id: ID, userId: "me" },
+      data: { followUpAt: null },
+    });
+    table.updateMany.mockResolvedValue({ count: 0 });
+    expect(await clearFollowUp(ID)).toBe(false);
+    expect(await clearFollowUp("nope")).toBe(false);
+  });
+
+  it("leaves the long description out of the list", async () => {
+    await listApplications();
+    expect(table.findMany.mock.calls[0][0].omit).toEqual({
+      jobDescription: true,
+    });
+  });
+});
+
 describe("applicationSchema", () => {
   const parse = (extra: object) =>
     applicationSchema.safeParse({ company: "Acme", role: "Dev", ...extra });
@@ -118,6 +141,39 @@ describe("applicationSchema", () => {
   it("only allows web links", () => {
     expect(parse({ jobUrl: "https://example.com/job" }).success).toBe(true);
     expect(parse({ jobUrl: "javascript:alert(1)" }).success).toBe(false);
+  });
+
+  it("stores the new fields, blank as null", () => {
+    expect(
+      parse({
+        recruiterEmail: " sam@firm.example ",
+        recruiterPhone: "+1 (555) 010-0142",
+        followUpAt: "2026-03-12",
+        jobDescription: " Build React apps ",
+      }).data,
+    ).toMatchObject({
+      recruiterEmail: "sam@firm.example",
+      recruiterPhone: "+1 (555) 010-0142",
+      followUpAt: new Date("2026-03-12T00:00:00Z"),
+      jobDescription: "Build React apps",
+    });
+    expect(
+      parse({ recruiterEmail: "", recruiterPhone: " ", followUpAt: "", jobDescription: "" })
+        .data,
+    ).toMatchObject({
+      recruiterEmail: null,
+      recruiterPhone: null,
+      followUpAt: null,
+      jobDescription: null,
+    });
+  });
+
+  it("rejects a bad email, phone, follow-up date or long description", () => {
+    expect(parse({ recruiterEmail: "not an email" }).success).toBe(false);
+    expect(parse({ recruiterPhone: "call me" }).success).toBe(false);
+    expect(parse({ followUpAt: "2026-02-30" }).success).toBe(false);
+    expect(parse({ jobDescription: "x".repeat(MAX_JOB_DESCRIPTION + 1) }).success).toBe(false);
+    expect(parse({ jobDescription: "x".repeat(MAX_JOB_DESCRIPTION) }).success).toBe(true);
   });
 
   it("rejects an impossible date and unknown status", () => {

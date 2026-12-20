@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { requireUser } from "@/lib/auth";
 import {
+  clearFollowUp,
   createApplication,
   deleteApplication,
   moveApplication,
@@ -36,6 +37,10 @@ const FIELDS = [
   "jobType",
   "salary",
   "contactPerson",
+  "recruiterEmail",
+  "recruiterPhone",
+  "followUpAt",
+  "jobDescription",
   "status",
   "notes",
   "jobUrl",
@@ -116,4 +121,10 @@ export async function moveCard(
 
   revalidatePath("/dashboard", "layout");
   return {};
+}
+
+/** Takes an application off the follow-up list. */
+export async function doneFollowUp(id: string) {
+  await clearFollowUp(id);
+  revalidatePath("/dashboard", "layout");
 }

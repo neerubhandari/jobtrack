@@ -23,6 +23,7 @@ import {
   APPLICATION_STATUSES,
   JOB_TYPE_LABELS,
   JOB_TYPES,
+  MAX_JOB_DESCRIPTION,
   STATUS_LABELS,
 } from "@/lib/validators/application";
 import { MAX_RESUME_BYTES } from "@/lib/validators/resume";
@@ -165,6 +166,37 @@ export function ApplicationForm({
           placeholder="Recruiter name"
         />
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${prefix}recruiterEmail`}>Recruiter email</Label>
+          <Input
+            id={`${prefix}recruiterEmail`}
+            name="recruiterEmail"
+            type="email"
+            defaultValue={values.recruiterEmail}
+            maxLength={200}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${prefix}recruiterPhone`}>Recruiter phone</Label>
+          <Input
+            id={`${prefix}recruiterPhone`}
+            name="recruiterPhone"
+            type="tel"
+            defaultValue={values.recruiterPhone}
+            maxLength={50}
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${prefix}followUpAt`}>Follow-up date</Label>
+        <Input
+          id={`${prefix}followUpAt`}
+          name="followUpAt"
+          type="date"
+          defaultValue={values.followUpAt}
+        />
+      </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${prefix}resume`}>Resume</Label>
         {resumeName && (
@@ -207,6 +239,17 @@ export function ApplicationForm({
             {fileError}
           </p>
         )}
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${prefix}jobDescription`}>Job description</Label>
+        <Textarea
+          id={`${prefix}jobDescription`}
+          name="jobDescription"
+          defaultValue={values.jobDescription}
+          maxLength={MAX_JOB_DESCRIPTION}
+          rows={8}
+          placeholder="Paste the job post here. It is used later to see which skills the job asks for."
+        />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${prefix}notes`}>Notes</Label>

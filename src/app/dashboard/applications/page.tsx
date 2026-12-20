@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { FollowUps } from "@/app/dashboard/applications/follow-ups";
 import { ApplicationTable } from "@/app/dashboard/applications/application-table";
 import { Pipeline } from "@/app/dashboard/pipeline";
 import { listApplications } from "@/lib/applications";
@@ -25,6 +26,7 @@ async function Applications() {
 
   return (
     <>
+      <FollowUps applications={applications} now={now} />
       <Pipeline
         applications={applications.map((a) => ({
           id: a.id,

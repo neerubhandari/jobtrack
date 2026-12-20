@@ -134,28 +134,35 @@ model User {
 }
 
 model JobApplication {
-  id            String            @id @default(uuid()) @db.Uuid
-  userId        String            @db.Uuid
-  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  company       String
-  role          String
-  location      String?
-  jobType       JobType?
-  salary        String?
-  contactPerson String?
-  resume        Resume?
-  status        ApplicationStatus @default(SAVED)
-  notes         String?
-  jobUrl        String?
-  appliedAt     DateTime?         @db.Timestamptz(3)
-  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+  id             String            @id @default(uuid()) @db.Uuid
+  userId         String            @db.Uuid
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company        String
+  role           String
+  location       String?
+  jobType        JobType?
+  salary         String?
+  contactPerson  String?
+  recruiterEmail String?
+  recruiterPhone String?
+  // The pasted job post, used later to find the skills a job asks for.
+  jobDescription String?
+  // A date, stored as midnight UTC like appliedAt.
+  followUpAt     DateTime?         @db.Timestamptz(3)
+  resume         Resume?
+  status         ApplicationStatus @default(SAVED)
+  notes          String?
+  jobUrl         String?
+  appliedAt      DateTime?         @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
 
   interviews Interview[]
 
   // Lets other tables point at an application and its owner together.
   @@unique([id, userId])
   @@index([userId])
+  @@index([userId, followUpAt])
 }
 
 // Kept in its own table so that lists never load file contents.

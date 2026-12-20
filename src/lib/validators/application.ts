@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { blankToNull, optionalText } from "@/lib/validators/fields";
+import {
+  blankToNull,
+  optionalDate,
+  optionalText,
+} from "@/lib/validators/fields";
 
 // Must match the ApplicationStatus enum in prisma/schema.prisma.
 export const APPLICATION_STATUSES = [
@@ -40,6 +44,8 @@ export const JOB_TYPE_LABELS: Record<JobTypeValue, string> = {
   TEMPORARY: "Temporary",
 };
 
+export const MAX_JOB_DESCRIPTION = 20000;
+
 const requiredText = (label: string) =>
   z
     .string()
@@ -71,6 +77,22 @@ export const applicationSchema = z.object({
         }),
       ),
   ),
+  recruiterEmail: blankToNull(
+    z
+      .string()
+      .trim()
+      .max(200, "Recruiter email must be 200 characters or fewer")
+      .pipe(z.email("Enter a valid recruiter email")),
+  ),
+  recruiterPhone: blankToNull(
+    z
+      .string()
+      .trim()
+      .max(50, "Recruiter phone must be 50 characters or fewer")
+      .regex(/^[0-9+()\-.\s]{5,}$/, "Enter a valid phone number"),
+  ),
+  jobDescription: optionalText("Job description", MAX_JOB_DESCRIPTION),
+  followUpAt: optionalDate,
   appliedAt: blankToNull(
     z.iso
       .date("Enter a valid date")
