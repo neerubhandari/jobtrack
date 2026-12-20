@@ -59,6 +59,13 @@ enum Priority {
   LOW
 }
 
+enum ResourceKind {
+  DOCUMENTATION
+  VIDEO
+  TUTORIAL
+  OTHER
+}
+
 model User {
   // Same value as the Supabase auth.users id, so there is no default.
   id           String           @id @db.Uuid
@@ -68,6 +75,8 @@ model User {
   applications JobApplication[]
   skills       Skill[]
   careerPaths  CareerPath[]
+  notes        Note[]
+  resources    Resource[]
 }
 
 model JobApplication {
@@ -120,6 +129,8 @@ model Skill {
 
   topics        Topic[]
   pathSkills    PathSkill[]
+  studyNotes    Note[]
+  resources     Resource[]
   prerequisites SkillPrerequisite[] @relation("needs")
   neededBy      SkillPrerequisite[] @relation("neededBy")
 
@@ -148,6 +159,9 @@ model Topic {
   position      Int         @default(0)
   createdAt     DateTime    @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+
+  studyNotes Note[]
+  resources  Resource[]
 
   @@unique([skillId, nameKey])
   @@index([userId])
@@ -202,5 +216,41 @@ model SkillPrerequisite {
   prerequisite   Skill  @relation("neededBy", fields: [prerequisiteId, userId], references: [id, userId], onDelete: Cascade)
 
   @@id([skillId, prerequisiteId])
+  @@index([userId])
+}
+
+// Skill and topic are optional, and clearing one keeps the note. The app checks
+// that both belong to the note's owner.
+model Note {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId   String?  @db.Uuid
+  skill     Skill?   @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  topicId   String?  @db.Uuid
+  topic     Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  title     String
+  body      String
+  tags      String[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+}
+
+model Resource {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId   String?      @db.Uuid
+  skill     Skill?       @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  topicId   String?      @db.Uuid
+  topic     Topic?       @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  title     String
+  url       String
+  kind      ResourceKind @default(DOCUMENTATION)
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3)
+
   @@index([userId])
 }

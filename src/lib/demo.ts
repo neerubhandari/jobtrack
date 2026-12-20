@@ -146,6 +146,54 @@ export function buildDemoTopics(
   );
 }
 
+/** Sample notes and links, attached to demo skills when they exist. */
+export function buildDemoMaterial(
+  userId: string,
+  skillIds: Map<string, string>,
+) {
+  const about = (skill: string) => ({
+    userId,
+    skillId: skillIds.get(skillNameKey(skill)) ?? null,
+  });
+
+  return {
+    notes: [
+      {
+        ...about("React"),
+        title: "useEffect checklist",
+        tags: ["hooks", "revision"],
+        body: "## Before writing an effect\n\n- Can this be worked out **during render**?\n- Does it need cleanup?\n- Are all dependencies listed?",
+      },
+      {
+        ...about("Redux"),
+        title: "Redux or Zustand?",
+        tags: ["state"],
+        body: "Write your own comparison here: setup, boilerplate and when each fits.",
+      },
+    ],
+    resources: [
+      {
+        ...about("React"),
+        title: "React: useEffect reference",
+        url: "https://react.dev/reference/react/useEffect",
+        kind: "DOCUMENTATION" as const,
+      },
+      {
+        ...about("Redux"),
+        title: "Redux Toolkit documentation",
+        url: "https://redux-toolkit.js.org/",
+        kind: "DOCUMENTATION" as const,
+      },
+      {
+        ...about("Azure"),
+        title: "Microsoft Learn: Azure",
+        url: "https://learn.microsoft.com/azure/",
+        kind: "TUTORIAL" as const,
+      },
+    ],
+  };
+}
+
 /** True only for anonymous accounts past their lifetime. */
 export function isExpiredDemo(
   user: { is_anonymous?: boolean; created_at: string },

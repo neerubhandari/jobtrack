@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AboutMaterial } from "@/app/dashboard/learning/notes/about-material";
 import { TopicForm } from "@/app/dashboard/learning/topics/topic-form";
 import { getTopic } from "@/lib/topics";
 
@@ -45,6 +46,7 @@ async function EditForm({ params }: Pick<Props, "params">) {
           nextReviewAt: day(topic.nextReviewAt),
         }}
       />
+      <AboutMaterial topicId={topic.id} />
     </>
   );
 }

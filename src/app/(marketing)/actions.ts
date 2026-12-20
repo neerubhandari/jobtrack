@@ -6,6 +6,7 @@ import { requireUser, syncUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   buildDemoApplications,
+  buildDemoMaterial,
   buildDemoSkills,
   buildDemoTopics,
 } from "@/lib/demo";
@@ -47,6 +48,18 @@ export async function prepareDemo() {
         ),
         skipDuplicates: true,
       });
+    }
+    if ((await db.note.count({ where: { userId: user.id } })) === 0) {
+      const skills = await db.skill.findMany({
+        where: { userId: user.id },
+        select: { id: true, nameKey: true },
+      });
+      const material = buildDemoMaterial(
+        user.id,
+        new Map(skills.map((skill) => [skill.nameKey, skill.id])),
+      );
+      await db.note.createMany({ data: material.notes });
+      await db.resource.createMany({ data: material.resources });
     }
     // After the samples, so their statuses are kept.
     if ((await db.careerPath.count({ where: { userId: user.id } })) === 0) {

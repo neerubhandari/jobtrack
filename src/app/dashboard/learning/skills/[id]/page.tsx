@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AboutMaterial } from "@/app/dashboard/learning/notes/about-material";
 import { Prerequisites } from "@/app/dashboard/learning/skills/[id]/prerequisites";
 import { StarterTopicsButton } from "@/app/dashboard/learning/skills/[id]/starter-topics-button";
 import { TopicList } from "@/app/dashboard/learning/topics/topic-list";
@@ -119,6 +120,8 @@ async function SkillDetail({ params }: Pick<Props, "params">) {
           <TopicList topics={skill.topics.map((t) => toTopicRow(t, now))} />
         )}
       </section>
+
+      <AboutMaterial skillId={skill.id} />
     </>
   );
 }
