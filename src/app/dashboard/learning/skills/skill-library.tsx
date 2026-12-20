@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -37,6 +38,8 @@ type SkillCard = {
   level: SkillLevelValue;
   confidence: number | null;
   description: string | null;
+  progress: number;
+  topicCount: number;
   lastStudied: string;
 };
 
@@ -112,7 +115,12 @@ export function SkillLibrary({ skills }: { skills: SkillCard[] }) {
                 <CardContent className="flex h-full flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="min-w-0 font-semibold break-words">
-                      {skill.name}
+                      <Link
+                        href={`/dashboard/learning/skills/${skill.id}`}
+                        className="hover:underline"
+                      >
+                        {skill.name}
+                      </Link>
                     </h2>
                     <Badge className={SKILL_STATUS_STYLES[skill.status]}>
                       {SKILL_STATUS_LABELS[skill.status]}
@@ -130,7 +138,17 @@ export function SkillLibrary({ skills }: { skills: SkillCard[] }) {
                     {skill.confidence ? `${skill.confidence} of 5` : "not rated"}
                     {" · "}Last studied: {skill.lastStudied}
                   </p>
-                  <div className="mt-auto flex gap-2 pt-1">
+                  <div className="mt-auto flex flex-col gap-1 pt-1">
+                    <Progress
+                      value={skill.progress}
+                      aria-label={`${skill.name} progress`}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {skill.progress}% · {skill.topicCount}{" "}
+                      {skill.topicCount === 1 ? "topic" : "topics"}
+                    </p>
+                  </div>
+                  <div className="flex gap-2 pt-1">
                     <Link
                       href={`/dashboard/learning/skills/${skill.id}/edit`}
                       className={cn(

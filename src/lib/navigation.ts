@@ -9,7 +9,10 @@ export const NAV_GROUPS = [
   },
   {
     label: "Learning Hub",
-    items: [{ href: "/dashboard/learning/skills", label: "Skills Library" }],
+    items: [
+      { href: "/dashboard/learning/skills", label: "Skills Library" },
+      { href: "/dashboard/learning/topics", label: "Learning Topics" },
+    ],
   },
 ] as const;
 

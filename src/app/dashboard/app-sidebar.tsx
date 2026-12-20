@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, LayoutDashboard, Library } from "lucide-react";
+import { BriefcaseBusiness, LayoutDashboard, Library, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -22,6 +22,7 @@ const ICONS: Record<NavHref, typeof LayoutDashboard> = {
   "/dashboard": LayoutDashboard,
   "/dashboard/applications": BriefcaseBusiness,
   "/dashboard/learning/skills": Library,
+  "/dashboard/learning/topics": ListChecks,
 };
 
 export function AppSidebar() {

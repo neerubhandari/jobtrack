@@ -6,6 +6,7 @@ import { SkillLibrary } from "@/app/dashboard/learning/skills/skill-library";
 import { StarterButtons } from "@/app/dashboard/learning/skills/starter-buttons";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/lib/dashboard";
+import { skillProgress } from "@/lib/progress";
 import { listSkills } from "@/lib/skills";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,8 @@ async function Skills() {
         level: skill.level,
         confidence: skill.confidence,
         description: skill.description,
+        progress: skillProgress(skill.status, skill.topics),
+        topicCount: skill.topics.length,
         lastStudied: formatDate(skill.lastStudiedAt),
       }))}
     />

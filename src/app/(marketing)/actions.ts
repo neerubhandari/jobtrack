@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 
 import { requireUser, syncUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { buildDemoApplications, buildDemoSkills } from "@/lib/demo";
+import {
+  buildDemoApplications,
+  buildDemoSkills,
+  buildDemoTopics,
+} from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -25,6 +29,20 @@ export async function prepareDemo() {
     if ((await db.skill.count({ where: { userId: user.id } })) === 0) {
       await db.skill.createMany({
         data: buildDemoSkills(user.id, new Date()),
+        skipDuplicates: true,
+      });
+    }
+    if ((await db.topic.count({ where: { userId: user.id } })) === 0) {
+      const skills = await db.skill.findMany({
+        where: { userId: user.id },
+        select: { id: true, nameKey: true },
+      });
+      await db.topic.createMany({
+        data: buildDemoTopics(
+          user.id,
+          new Map(skills.map((skill) => [skill.nameKey, skill.id])),
+          new Date(),
+        ),
         skipDuplicates: true,
       });
     }

@@ -24,6 +24,7 @@ export async function listSkills() {
   const { id: userId } = await requireUser();
   return db.skill.findMany({
     where: { userId },
+    include: { topics: { select: { status: true } } },
     orderBy: [{ category: "asc" }, { nameKey: "asc" }],
   });
 }

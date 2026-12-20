@@ -101,6 +101,51 @@ export function buildDemoSkills(userId: string, now: Date) {
   );
 }
 
+type TopicSample = [
+  skill: string,
+  name: string,
+  status: SkillStatusValue,
+  reviewInDays: number | null,
+];
+
+const TOPIC_SAMPLES: TopicSample[] = [
+  ["React", "Components and JSX", "READY", null],
+  ["React", "useEffect", "PRACTICING", -1],
+  ["React", "Custom Hooks", "LEARNING", 3],
+  ["React", "React Server Components", "TO_LEARN", null],
+  ["Redux", "Redux Toolkit", "LEARNING", 0],
+  ["Redux", "Selectors", "TO_LEARN", null],
+];
+
+/** Sample topics for the demo skills, given their ids by name key. */
+export function buildDemoTopics(
+  userId: string,
+  skillIds: Map<string, string>,
+  now: Date,
+) {
+  const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
+
+  return TOPIC_SAMPLES.flatMap(
+    ([skill, name, status, reviewInDays], position) => {
+      const skillId = skillIds.get(skillNameKey(skill));
+      // The visitor may have renamed or deleted that skill.
+      if (!skillId) return [];
+      return {
+        userId,
+        skillId,
+        name,
+        nameKey: skillNameKey(name),
+        status,
+        position,
+        nextReviewAt:
+          reviewInDays === null
+            ? null
+            : new Date(today + reviewInDays * DAY_MS),
+      };
+    },
+  );
+}
+
 /** True only for anonymous accounts past their lifetime. */
 export function isExpiredDemo(
   user: { is_anonymous?: boolean; created_at: string },

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { blankToNull, optionalText } from "@/lib/validators/fields";
+
 // Must match the ApplicationStatus enum in prisma/schema.prisma.
 export const APPLICATION_STATUSES = [
   "SAVED",
@@ -44,24 +46,6 @@ const requiredText = (label: string) =>
     .trim()
     .min(1, `${label} is required`)
     .max(200, `${label} must be 200 characters or fewer`);
-
-// Empty or missing form fields are stored as null.
-const blankToNull = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(
-    (value) =>
-      value === undefined || (typeof value === "string" && value.trim() === "")
-        ? null
-        : value,
-    schema.nullable(),
-  );
-
-const optionalText = (label: string, max: number) =>
-  blankToNull(
-    z
-      .string()
-      .trim()
-      .max(max, `${label} must be ${max} characters or fewer`),
-  );
 
 export const applicationSchema = z.object({
   company: requiredText("Company"),

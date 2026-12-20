@@ -1,34 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId, useState } from "react";
+import { useActionState, useId } from "react";
 
 import {
   saveSkill,
   type SkillFormState,
   type SkillFormValues,
 } from "@/app/dashboard/learning/skills/actions";
+import { SelectField } from "@/components/select-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { CONFIDENCE_LABELS } from "@/lib/progress";
 import {
   CATEGORY_LABELS,
-  CONFIDENCE_VALUES,
   SKILL_LEVEL_LABELS,
   SKILL_STATUS_LABELS,
 } from "@/lib/validators/skill";
-
-const CONFIDENCE_LABELS = Object.fromEntries(
-  CONFIDENCE_VALUES.map((value) => [value, `${value} of 5`]),
-);
 
 export function SkillForm({
   id,
@@ -138,46 +128,5 @@ export function SkillForm({
         </Link>
       </div>
     </form>
-  );
-}
-
-function SelectField({
-  id,
-  name,
-  label,
-  options,
-  initial,
-  placeholder,
-}: {
-  id: string;
-  name: string;
-  label: string;
-  options: Record<string, string>;
-  initial?: string;
-  placeholder?: string;
-}) {
-  const [value, setValue] = useState(initial ?? "");
-
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Select
-        name={name}
-        items={options}
-        value={value || null}
-        onValueChange={(next) => setValue(next ?? "")}
-      >
-        <SelectTrigger id={id} className="w-full">
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {Object.entries(options).map(([key, text]) => (
-            <SelectItem key={key} value={key}>
-              {text}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   );
 }
