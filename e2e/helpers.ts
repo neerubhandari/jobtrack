@@ -37,6 +37,11 @@ export async function logOut(page: Page) {
   await expect(page).toHaveURL(/\/login$/);
 }
 
+export async function openApplications(page: Page) {
+  await page.getByRole("link", { name: "Job Applications" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/applications$/);
+}
+
 export async function addApplication(
   page: Page,
   company: string,

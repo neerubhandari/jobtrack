@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addApplication } from "./helpers";
+import { addApplication, openApplications } from "./helpers";
 
 async function openDemo(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "View Demo" }).click();
   await expect(page.getByText("You are trying the demo")).toBeVisible();
+  await openApplications(page);
 }
 
 test("each demo visitor gets their own sample data", async ({ browser }) => {

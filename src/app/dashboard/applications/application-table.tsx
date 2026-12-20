@@ -46,7 +46,7 @@ export function ApplicationTable({ rows }: { rows: Row[] }) {
 
   return (
     <Card>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="@container flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold">All applications</h2>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -87,8 +87,8 @@ export function ApplicationTable({ rows }: { rows: Row[] }) {
           </p>
         ) : (
           <>
-            {/* A table is too wide for a phone, so each row becomes a card. */}
-            <ul aria-label="Applications" className="flex flex-col gap-3 md:hidden">
+            {/* Where the table is too wide, each row becomes a card. */}
+            <ul aria-label="Applications" className="flex flex-col gap-3 @4xl:hidden">
               {visible.map((row) => (
                 <li
                   key={row.id}
@@ -113,7 +113,7 @@ export function ApplicationTable({ rows }: { rows: Row[] }) {
                 </li>
               ))}
             </ul>
-            <div className="hidden md:block">
+            <div className="hidden @4xl:block">
               <Table>
                 <TableHeader>
                   <TableRow>

@@ -93,13 +93,13 @@ export async function saveApplication(
     return failed("Application not found");
   }
 
-  revalidatePath("/dashboard");
-  redirect("/dashboard");
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/applications");
 }
 
 export async function removeApplication(id: string) {
   await deleteApplication(id);
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
 }
 
 /** Saves a card dragged to another column. */
@@ -114,6 +114,6 @@ export async function moveCard(
     return { error: "Application not found" };
   }
 
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
   return {};
 }

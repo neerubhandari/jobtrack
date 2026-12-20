@@ -227,7 +227,7 @@ export function ApplicationForm({
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save"}
         </Button>
-        <Link href="/dashboard" className={buttonVariants({ variant: "ghost" })}>
+        <Link href="/dashboard/applications" className={buttonVariants({ variant: "ghost" })}>
           Cancel
         </Link>
       </div>

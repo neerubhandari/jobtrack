@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { addApplication, field, logOut, signUp } from "./helpers";
+import {
+  addApplication,
+  field,
+  logOut,
+  openApplications,
+  signUp,
+} from "./helpers";
 
 test("a user can create, edit and delete an application", async ({ page }) => {
   await signUp(page);
@@ -41,6 +47,7 @@ test("a user cannot see or open another user's application", async ({
   await logOut(page);
 
   await signUp(page);
+  await openApplications(page);
   await expect(page.getByText("No applications yet.")).toBeVisible();
   await expect(page.getByText("Private Co")).toHaveCount(0);
 

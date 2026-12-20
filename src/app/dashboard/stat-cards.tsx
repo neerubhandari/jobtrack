@@ -45,10 +45,10 @@ export function StatCards({
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
-      {/* The fifth card fills the row on phones. */}
+    <dl className="grid grid-cols-2 gap-3 @3xl:grid-cols-5">
+      {/* The fifth card fills the row when there are two columns. */}
       {cards.map((card) => (
-        <Card key={card.label} className="max-md:last:col-span-2">
+        <Card key={card.label} className="@max-3xl:last:col-span-2">
           <CardContent className="flex flex-col gap-1">
             <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               {card.label}
