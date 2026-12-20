@@ -1,6 +1,7 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { resolveLink } from "@/lib/links";
 import {
@@ -66,6 +67,7 @@ export async function saveNote(
       return { result: "full" };
     }
     const note = await db.note.create({ data: { ...data, ...ids, userId } });
+    await logActivity(userId, "NOTE_ADDED", `Added note: ${data.title}`, note.id);
     return { result: "saved", id: note.id };
   }
   if (!noteIdSchema.safeParse(id).success) return { result: "missing" };

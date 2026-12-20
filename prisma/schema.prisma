@@ -36,6 +36,17 @@ enum InterviewOutcome {
   WAITING
 }
 
+enum ActivityKind {
+  APPLICATION_ADDED
+  APPLICATION_MOVED
+  SKILL_UPDATED
+  TOPIC_UPDATED
+  QUESTION_PRACTICED
+  NOTE_ADDED
+  INTERVIEW_SCHEDULED
+  PATH_ADDED
+}
+
 enum JobType {
   FULL_TIME
   PART_TIME
@@ -119,6 +130,7 @@ model User {
   resources    Resource[]
   questions    Question[]
   interviews   Interview[]
+  activity     ActivityEvent[]
 }
 
 model JobApplication {
@@ -410,4 +422,18 @@ model InterviewQuestion {
   @@id([interviewId, questionId])
   @@index([userId])
   @@index([questionId])
+}
+
+// An append-only log of what the user did, for recent activity and history.
+model ActivityEvent {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      ActivityKind
+  // The thing it was about. Not a foreign key: the thing may be deleted later.
+  entityId  String?      @db.Uuid
+  summary   String
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt(sort: Desc)])
 }

@@ -1,10 +1,12 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { STARTER_SKILLS } from "@/lib/starter-skills";
 import {
   MAX_SKILLS,
+  SKILL_STATUS_LABELS,
   skillIdSchema,
   skillNameKey,
   type SkillInput,
@@ -58,10 +60,22 @@ export async function updateSkill(
   const { id: userId } = await requireUser();
   if (!skillIdSchema.safeParse(id).success) return "missing";
   try {
+    const before = await db.skill.findFirst({
+      where: { id, userId },
+      select: { status: true },
+    });
     const { count } = await db.skill.updateMany({
       where: { id, userId },
       data: { ...data, nameKey: skillNameKey(data.name) },
     });
+    if (count > 0 && before && before.status !== data.status) {
+      await logActivity(
+        userId,
+        "SKILL_UPDATED",
+        `${data.name} is now ${SKILL_STATUS_LABELS[data.status]}`,
+        id,
+      );
+    }
     return count > 0 ? "saved" : "missing";
   } catch (error) {
     if (isDuplicate(error)) return "duplicate";

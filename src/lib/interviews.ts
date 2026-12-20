@@ -1,6 +1,7 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import {
   DEFAULT_CHECKLISTS,
@@ -12,6 +13,7 @@ import {
   MAX_ATTACHED,
   MAX_CHECKLIST_ITEMS,
   MAX_INTERVIEWS,
+  INTERVIEW_TYPE_LABELS,
   type InterviewInput,
 } from "@/lib/validators/interview";
 import { MAX_QUESTIONS } from "@/lib/validators/question";
@@ -123,6 +125,12 @@ export async function saveInterview(
         },
       },
     });
+    await logActivity(
+      userId,
+      "INTERVIEW_SCHEDULED",
+      `Scheduled a ${INTERVIEW_TYPE_LABELS[data.type].toLowerCase()} interview`,
+      made.id,
+    );
     return { result: "saved", id: made.id };
   }
   if (!interviewIdSchema.safeParse(id).success) return { result: "missing" };

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { logActivity } from "@/lib/activity";
+
 import {
   createApplication,
   deleteApplication,
@@ -22,6 +24,7 @@ const table = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/activity", () => ({ logActivity: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { jobApplication: table } }));
 vi.mock("@/lib/auth", () => ({
   requireUser: async () => ({ id: "me", email: "me@example.com" }),
@@ -48,8 +51,37 @@ describe("applications are scoped to the signed-in user", () => {
   });
 
   it("ignores a userId supplied with the data", async () => {
+    table.create.mockResolvedValue({ id: ID });
     await createApplication({ ...input, userId: "someone-else" } as never);
     expect(table.create.mock.calls[0][0].data.userId).toBe("me");
+  });
+
+  it("records what was added and moved, for this user only", async () => {
+    table.create.mockResolvedValue({ id: ID });
+    await createApplication(input);
+    expect(logActivity).toHaveBeenLastCalledWith(
+      "me",
+      "APPLICATION_ADDED",
+      "Added Acme · Dev",
+      ID,
+    );
+
+    table.findFirst.mockResolvedValue({ company: "Acme", status: "SAVED", appliedAt: null });
+    table.updateMany.mockResolvedValue({ count: 1 });
+    await moveApplication(ID, "INTERVIEWING");
+    expect(logActivity).toHaveBeenLastCalledWith(
+      "me",
+      "APPLICATION_MOVED",
+      "Moved Acme to Interview",
+      ID,
+    );
+  });
+
+  it("does not record a move that changes nothing", async () => {
+    table.findFirst.mockResolvedValue({ company: "Acme", status: "APPLIED", appliedAt: new Date() });
+    table.updateMany.mockResolvedValue({ count: 1 });
+    await moveApplication(ID, "APPLIED");
+    expect(logActivity).not.toHaveBeenCalled();
   });
 
   it("filters writes and reports a miss", async () => {

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { PATH_TEMPLATES, TEMPLATE_PREREQUISITES } from "@/lib/path-templates";
 import { createsCycle } from "@/lib/roadmap";
@@ -10,6 +11,7 @@ import { starterTopics } from "@/lib/starter-topics";
 import {
   MAX_PREREQUISITES,
   pathIdSchema,
+  PATH_LABELS,
   type PathKindValue,
   type PathSkillInput,
 } from "@/lib/validators/path";
@@ -77,7 +79,7 @@ export async function addPath(
   const wanted = stages.flatMap((stage) => stage.skills);
 
   try {
-    return await db.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       // First, so a path that already exists changes nothing.
       const path = await tx.careerPath.create({ data: { userId, kind } });
 
@@ -158,6 +160,12 @@ export async function addPath(
       });
       return "added" as const;
     });
+    await logActivity(
+      userId,
+      "PATH_ADDED",
+      `Added the ${PATH_LABELS[kind]} path`,
+    );
+    return result;
   } catch (error) {
     if (error instanceof LimitError) return "full";
     if (isDuplicate(error)) return "duplicate";

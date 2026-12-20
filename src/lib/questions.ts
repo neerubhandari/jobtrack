@@ -1,6 +1,7 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { resolveLink } from "@/lib/links";
 import { starterQuestions } from "@/lib/starter-questions";
@@ -77,6 +78,18 @@ export async function recordPractice({ id, ...data }: PracticeInput) {
     where: { id, userId },
     data: { ...data, lastPracticedAt: new Date() },
   });
+  if (count > 0) {
+    const question = await db.question.findFirst({
+      where: { id, userId },
+      select: { text: true },
+    });
+    await logActivity(
+      userId,
+      "QUESTION_PRACTICED",
+      `Practiced: ${question?.text ?? "a question"}`,
+      id,
+    );
+  }
   return count > 0;
 }
 

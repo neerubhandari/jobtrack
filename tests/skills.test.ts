@@ -29,6 +29,7 @@ const table = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/activity", () => ({ logActivity: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { skill: table } }));
 vi.mock("@/lib/auth", () => ({
   requireUser: async () => ({ id: "me", email: "me@example.com" }),

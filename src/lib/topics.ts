@@ -1,10 +1,11 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { starterTopics } from "@/lib/starter-topics";
 import { toNameKey } from "@/lib/validators/fields";
-import { skillIdSchema } from "@/lib/validators/skill";
+import { SKILL_STATUS_LABELS, skillIdSchema } from "@/lib/validators/skill";
 import {
   MAX_TOPICS,
   topicIdSchema,
@@ -93,6 +94,14 @@ export async function updateTopic(
       where: { id, userId },
       data: { ...data, nameKey: toNameKey(data.name) },
     });
+    if (topic.status !== data.status) {
+      await logActivity(
+        userId,
+        "TOPIC_UPDATED",
+        `${data.name} is now ${SKILL_STATUS_LABELS[data.status]}`,
+        id,
+      );
+    }
   } catch (error) {
     if (isDuplicate(error)) return { result: "duplicate" };
     throw error;

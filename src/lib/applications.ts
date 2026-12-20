@@ -1,9 +1,11 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import {
   applicationIdSchema,
+  STATUS_LABELS,
   type ApplicationInput,
   type ApplicationStatusValue,
 } from "@/lib/validators/application";
@@ -44,13 +46,19 @@ export async function createApplication(
   resume?: ResumeInput,
 ) {
   const { id: userId } = await requireUser();
-  await db.jobApplication.create({
+  const made = await db.jobApplication.create({
     data: {
       ...data,
       userId,
       ...(resume && { resume: { create: toRow(resume) } }),
     },
   });
+  await logActivity(
+    userId,
+    "APPLICATION_ADDED",
+    `Added ${data.company} · ${data.role}`,
+    made.id,
+  );
 }
 
 /**
@@ -64,11 +72,23 @@ export async function updateApplication(
 ) {
   const { id: userId } = await requireUser();
   if (!applicationIdSchema.safeParse(id).success) return false;
+  const before = await db.jobApplication.findFirst({
+    where: { id, userId },
+    select: { status: true },
+  });
   const { count } = await db.jobApplication.updateMany({
     where: { id, userId },
     data,
   });
   if (count === 0) return false;
+  if (before && before.status !== data.status) {
+    await logActivity(
+      userId,
+      "APPLICATION_MOVED",
+      `Moved ${data.company} to ${STATUS_LABELS[data.status]}`,
+      id,
+    );
+  }
 
   // Ownership was confirmed by the update above.
   if (resume === null) {
@@ -120,6 +140,14 @@ export async function moveApplication(
       }),
     },
   });
+  if (count > 0 && current.status !== status) {
+    await logActivity(
+      userId,
+      "APPLICATION_MOVED",
+      `Moved ${current.company} to ${STATUS_LABELS[status]}`,
+      id,
+    );
+  }
   return count > 0;
 }
 
