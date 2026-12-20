@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { blankToNull } from "@/lib/validators/fields";
+import { optionalLink } from "@/lib/validators/link";
 
 // Must match the ResourceKind enum in prisma/schema.prisma.
 export const RESOURCE_KINDS = [
@@ -34,18 +34,6 @@ export const parseTags = (text: string) => [
   ),
 ];
 
-/** What a note or link is about: "skill:<id>" or "topic:<id>". */
-const link = blankToNull(
-  z
-    .string()
-    .regex(/^(skill|topic):/, "That link is not valid")
-    .transform((value) => {
-      const [type, id] = value.split(":");
-      return { type: type as "skill" | "topic", id };
-    })
-    .pipe(z.object({ type: z.enum(["skill", "topic"]), id: z.uuid() })),
-);
-
 const title = z
   .string()
   .trim()
@@ -54,7 +42,7 @@ const title = z
 
 export const noteSchema = z.object({
   title,
-  link,
+  link: optionalLink,
   tags: z
     .string()
     .default("")
@@ -72,7 +60,7 @@ export const noteSchema = z.object({
 
 export const resourceSchema = z.object({
   title,
-  link,
+  link: optionalLink,
   kind: z.enum(RESOURCE_KINDS).default("DOCUMENTATION"),
   // Only web links, so a javascript: URL can never be saved and clicked.
   url: z

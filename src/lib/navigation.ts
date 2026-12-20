@@ -14,6 +14,7 @@ export const NAV_GROUPS = [
       { href: "/dashboard/learning/skills", label: "Skills Library" },
       { href: "/dashboard/learning/topics", label: "Learning Topics" },
       { href: "/dashboard/learning/notes", label: "Notes & Resources" },
+      { href: "/dashboard/learning/questions", label: "Practice Questions" },
     ],
   },
 ] as const;

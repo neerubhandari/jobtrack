@@ -194,6 +194,46 @@ export function buildDemoMaterial(
   };
 }
 
+/** Sample practice questions, attached to demo skills when they exist. */
+export function buildDemoQuestions(
+  userId: string,
+  skillIds: Map<string, string>,
+) {
+  const about = (skill: string) => ({
+    userId,
+    skillId: skillIds.get(skillNameKey(skill)) ?? null,
+  });
+
+  return [
+    {
+      ...about("React"),
+      text: "What causes a component to re-render?",
+      type: "CONCEPTUAL" as const,
+      status: "PRACTICING" as const,
+      confidence: 3,
+      answer: "Its state changes, its parent renders, or a context it reads changes.",
+    },
+    {
+      ...about("React"),
+      text: "When should you not use useEffect?",
+      reference: "When the value can be worked out during render, or the code belongs in an event handler.",
+      reviewLater: true,
+    },
+    {
+      ...about("TypeScript"),
+      text: "How does unknown differ from any?",
+      type: "CONCEPTUAL" as const,
+      reference: "unknown must be narrowed before use. any turns type checking off.",
+    },
+    {
+      ...about("Redux"),
+      text: "When would you choose Redux over React Context?",
+      type: "SCENARIO" as const,
+      difficulty: "HARD" as const,
+    },
+  ];
+}
+
 /** True only for anonymous accounts past their lifetime. */
 export function isExpiredDemo(
   user: { is_anonymous?: boolean; created_at: string },

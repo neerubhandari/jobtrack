@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { AboutMaterial } from "@/app/dashboard/learning/notes/about-material";
+import { AboutQuestions } from "@/app/dashboard/learning/questions/about-questions";
 import { TopicForm } from "@/app/dashboard/learning/topics/topic-form";
 import { getTopic } from "@/lib/topics";
 
@@ -46,6 +47,7 @@ async function EditForm({ params }: Pick<Props, "params">) {
           nextReviewAt: day(topic.nextReviewAt),
         }}
       />
+      <AboutQuestions topicId={topic.id} />
       <AboutMaterial topicId={topic.id} />
     </>
   );

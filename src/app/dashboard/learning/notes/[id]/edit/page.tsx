@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { NoteForm } from "@/app/dashboard/learning/notes/material-forms";
-import { getNote, listLinkOptions } from "@/lib/notes";
+import { linkValue } from "@/lib/validators/link";
+import { listLinkOptions } from "@/lib/links";
+import { getNote } from "@/lib/notes";
 
 export const metadata: Metadata = { title: "Edit note · JobTrack" };
 
@@ -35,11 +37,7 @@ async function EditForm({ params }: Pick<Props, "params">) {
         title: note.title,
         body: note.body,
         tags: note.tags.join(", "),
-        link: note.topicId
-          ? `topic:${note.topicId}`
-          : note.skillId
-            ? `skill:${note.skillId}`
-            : "",
+        link: linkValue(note),
       }}
     />
   );

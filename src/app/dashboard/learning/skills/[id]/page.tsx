@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { AboutMaterial } from "@/app/dashboard/learning/notes/about-material";
+import { AboutQuestions } from "@/app/dashboard/learning/questions/about-questions";
 import { Prerequisites } from "@/app/dashboard/learning/skills/[id]/prerequisites";
 import { StarterTopicsButton } from "@/app/dashboard/learning/skills/[id]/starter-topics-button";
 import { TopicList } from "@/app/dashboard/learning/topics/topic-list";
@@ -14,6 +15,7 @@ import { listPrerequisites } from "@/lib/paths";
 import { skillProgress } from "@/lib/progress";
 import { listSkills } from "@/lib/skills";
 import { SKILL_STATUS_STYLES } from "@/lib/skill-filters";
+import { starterQuestions } from "@/lib/starter-questions";
 import { starterTopics } from "@/lib/starter-topics";
 import { toTopicRow } from "@/lib/topic-rows";
 import { getSkillWithTopics } from "@/lib/topics";
@@ -120,6 +122,13 @@ async function SkillDetail({ params }: Pick<Props, "params">) {
           <TopicList topics={skill.topics.map((t) => toTopicRow(t, now))} />
         )}
       </section>
+
+      <AboutQuestions
+        skillId={skill.id}
+        starterSkillId={
+          starterQuestions(skill.name).length > 0 ? skill.id : undefined
+        }
+      />
 
       <AboutMaterial skillId={skill.id} />
     </>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ResourceForm } from "@/app/dashboard/learning/notes/material-forms";
-import { listLinkOptions } from "@/lib/notes";
+import { listLinkOptions } from "@/lib/links";
 
 export const metadata: Metadata = { title: "Add link · JobTrack" };
 

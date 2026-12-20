@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ResourceForm } from "@/app/dashboard/learning/notes/material-forms";
-import { getResource, listLinkOptions } from "@/lib/notes";
+import { linkValue } from "@/lib/validators/link";
+import { listLinkOptions } from "@/lib/links";
+import { getResource } from "@/lib/notes";
 
 export const metadata: Metadata = { title: "Edit link · JobTrack" };
 
@@ -34,11 +36,7 @@ async function EditForm({ params }: Pick<Props, "params">) {
         title: resource.title,
         url: resource.url,
         kind: resource.kind,
-        link: resource.topicId
-          ? `topic:${resource.topicId}`
-          : resource.skillId
-            ? `skill:${resource.skillId}`
-            : "",
+        link: linkValue(resource),
       }}
     />
   );
